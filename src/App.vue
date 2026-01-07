@@ -1,10 +1,12 @@
 <script>
 import ContactForm from './components/ContactForm.vue'
+import Footer from './components/Footer.vue'
 
 export default {
   name: 'App',
   components: {
-    ContactForm
+    ContactForm,
+    Footer
   },
   data() {
     return {
@@ -174,6 +176,7 @@ export default {
     </section>
 
     <ContactForm />
+    <Footer />
   </div>
 </template>
 
