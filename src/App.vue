@@ -95,7 +95,7 @@ export default {
   <div class="app">
     <img
       ref="logo"
-      src="/assets/robot-fix.png"
+      src="/assets/wrench-logo.png"
       alt="Fix Your Vibes Logo"
       class="logo"
       :class="{ 'logo-inverted': logoInverted }"
