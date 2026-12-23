@@ -13,7 +13,7 @@ export const services = [
     form: { problem: 'Our AI tools ignore our rules', area: 'everywhere' },
     heading: 'Make your AI coding tools follow your rules',
     intro: 'We set up the rules, skills and hard stops around tools like Claude Code and Cursor, then train your staff to run them.',
-    figure: 'gates',
+    figure: 'track',
     outcomes: ['AI tools that work to your standards', 'Critical mistakes blocked before they ship', 'A trained team that runs it without us']
   },
   {

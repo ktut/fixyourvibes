@@ -25,27 +25,32 @@ export default {
 
 <template>
   <svg
-    v-if="kind === 'gates'"
-    class="gates"
-    viewBox="0 0 640 270"
+    v-if="kind === 'track'"
+    class="track"
+    viewBox="0 0 640 250"
     role="img"
-    aria-label="Guidance straightens out AI-written changes. A hard stop blocks the one that must not ship."
+    aria-label="Loose AI-written changes settle onto guidance, which carries them along. A hard stop blocks the one that must not ship."
     data-text
   >
-    <g v-for="layer in ['wire', 'pulse']" :key="layer" :class="layer">
-      <path pathLength="100" d="M0 52C50 -25 95 78 200 78H640" />
-      <path pathLength="100" d="M0 150C70 215 95 108 200 108H640" />
-      <path pathLength="100" d="M0 92C50 20 105 168 200 168H640" />
-      <path pathLength="100" class="bad" d="M0 190C65 250 85 138 200 138H430" />
+    <g class="deck">
+      <path d="M150 200L200 120H610L560 200Z" />
+      <path class="side" d="M150 200H560V214H150ZM560 200L610 120V134L560 214Z" />
     </g>
-    <path class="soft" d="M178 52L222 26V192L178 218Z" />
-    <path class="hard" d="M408 52L452 26V192L408 218Z" />
-    <path class="bad mark" d="M421 129L439 147M439 129L421 147" />
-    <text x="200" y="256">Guidance</text>
-    <text x="430" y="256">Hard stop</text>
+    <g v-for="layer in ['wire', 'pulse']" :key="layer" :class="layer">
+      <path pathLength="100" d="M0 60C45 0 80 131 205 131H630" />
+      <path pathLength="100" d="M0 172C60 215 85 70 130 112S165 150 200 150H630" />
+      <path pathLength="100" d="M0 96C40 150 95 189 170 189H630" />
+      <path pathLength="100" class="bad" d="M0 214C70 240 60 90 110 130S145 170 185 170H393" />
+    </g>
+    <path class="tip" d="M622 125L631 131L622 137M622 144L631 150L622 156M622 183L631 189L622 195" />
+    <path class="wall" d="M400 200L450 120V32L400 112Z" />
+    <path class="tip bad" d="M384 164L393 170L384 176" />
+    <path class="mark bad" d="M414 107L436 125M436 107L414 125" />
+    <text x="425" y="20">Hard stop</text>
+    <text x="355" y="244">Guidance</text>
   </svg>
 
-  <div v-else class="buttons" :class="{ tidy }" role="img" aria-label="Five mismatched Save buttons become one consistent style" data-text>
+  <div v-else class="buttons" :class="{ tidy }" role="img" aria-label="Five mismatched Save buttons become one" data-text>
     <span v-for="n in 5" :key="n">Save</span>
   </div>
 </template>
@@ -54,17 +59,30 @@ export default {
 $ink: #161616;
 $fault: #c8320f;
 
-.gates {
+.track {
   display: block;
   width: 100%;
   max-width: 40rem;
   margin-bottom: 3rem;
-  overflow: visible;
 
   path {
     fill: none;
     stroke: $ink;
-    stroke-width: 1.5;
+    stroke-width: 1.75;
+    stroke-linejoin: round;
+  }
+
+  .deck path {
+    fill: #f1f1f1;
+  }
+
+  .deck .side {
+    fill: #d9d9d9;
+  }
+
+  .wall {
+    fill: rgba(255, 255, 255, 0.92);
+    stroke-width: 3.5;
   }
 
   .bad {
@@ -72,16 +90,6 @@ $fault: #c8320f;
   }
 
   .mark {
-    stroke-width: 3;
-  }
-
-  .soft {
-    fill: rgba(255, 255, 255, 0.7);
-    stroke-dasharray: 5 5;
-  }
-
-  .hard {
-    fill: rgba(255, 255, 255, 0.9);
     stroke-width: 3.5;
   }
 
@@ -124,40 +132,49 @@ $fault: #c8320f;
 }
 
 .buttons {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.9rem;
-  align-content: center;
+  --u: min(1rem, calc((100vw - 3rem) / 25)); // the row fits one line on any phone
+  position: relative;
+  isolation: isolate;
   height: 4rem;
   margin-bottom: 3rem;
 
-  // two rows, and no jump in the text below when they tidy up
-  @media (max-width: 560px) {
-    height: 8.5rem;
-  }
-
+  // the one button they all become
   span {
-    padding: 0.7rem 1.4rem;
-    font-size: 1rem;
+    position: absolute;
+    top: 50%;
+    left: 0;
+    padding: 0.7em 1.6em;
+    font-size: 1.2rem;
     font-weight: 700;
     line-height: 1.4;
     color: #fff;
     background: $ink;
     border: 2px solid $ink;
     border-radius: 6px;
-    transition: all 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+    transform: translateY(-50%);
+    transition: all 0.75s cubic-bezier(0.6, 0, 0.2, 1);
+  }
 
-    @for $i from 1 through 5 {
-      &:nth-child(#{$i}) {
-        transition-delay: #{($i - 1) * 0.09}s;
-      }
+  // the rest slide in behind the first, nearest one first, and are gone
+  @for $i from 2 through 5 {
+    span:nth-child(#{$i}) {
+      z-index: -$i;
+      transition-delay: #{($i - 2) * 0.12}s;
     }
+
+    &.tidy span:nth-child(#{$i}) {
+      visibility: hidden;
+    }
+  }
+
+  &.tidy span:first-child {
+    animation: land 0.45s 0.95s ease-out;
   }
 
   &:not(.tidy) span {
     &:nth-child(1) {
-      padding: 0.35rem 0.8rem;
+      padding: 0.35em 0.8em;
+      font-size: var(--u);
       font-weight: 400;
       color: $ink;
       background: #e4e4e4;
@@ -166,25 +183,29 @@ $fault: #c8320f;
     }
 
     &:nth-child(2) {
-      padding: 0.95rem 2rem;
+      left: calc(4.9 * var(--u));
+      padding: 0.95em 2em;
+      font-size: var(--u);
       background: #2f6fed;
       border-color: #2f6fed;
       border-radius: 40px;
     }
 
     &:nth-child(3) {
-      padding: 0.5rem 0.9rem;
-      font-size: 0.85rem;
+      left: calc(12.2 * var(--u));
+      padding: 0.5em 0.9em;
+      font-size: calc(0.85 * var(--u));
       letter-spacing: 0.12em;
       color: $fault;
-      background: transparent;
+      background: #fff;
       border-color: $fault;
       border-radius: 2px;
     }
 
     &:nth-child(4) {
-      padding: 0.8rem 1.1rem;
-      font-size: 1.3rem;
+      left: calc(16.9 * var(--u));
+      padding: 0.6em 0.85em;
+      font-size: calc(1.3 * var(--u));
       font-weight: 500;
       background: #1f8a5b;
       border-color: #1f8a5b;
@@ -192,13 +213,21 @@ $fault: #c8320f;
     }
 
     &:nth-child(5) {
-      padding: 0.2rem 0;
+      left: calc(22.7 * var(--u));
+      padding: 0.2em 0;
+      font-size: var(--u);
       font-weight: 400;
       color: #2f6fed;
-      background: transparent;
+      background: #fff;
       border-color: transparent transparent #2f6fed;
       border-radius: 0;
     }
+  }
+}
+
+@keyframes land {
+  40% {
+    transform: translateY(-50%) scale(1.08);
   }
 }
 
@@ -208,7 +237,8 @@ $fault: #c8320f;
   }
 
   .buttons span {
-    transition: none;
+    transition: none !important;
+    animation: none !important;
   }
 }
 </style>
