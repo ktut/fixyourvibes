@@ -187,10 +187,10 @@ export default {
           {{ isSubmitting ? 'Sending…' : 'Send it over' }}
         </button>
 
-        <p class="promise">We reply within 2–3 business days, and we’re happy to sign an NDA first.</p>
+        <p class="promise">We reply within 2–3 business days, and we’re happy to sign an NDA first. Prefer email? <a href="mailto:hello@fixyourvibes.com">hello@fixyourvibes.com</a></p>
 
         <p v-if="submitStatus === 'error'" class="error" role="alert">
-          That didn’t send. Your answers are still here, so please try again.
+          That didn’t send. Your answers are still here, so please try again, or email <a href="mailto:hello@fixyourvibes.com">hello@fixyourvibes.com</a>.
         </p>
       </form>
     </div>
@@ -435,6 +435,12 @@ $accent: #c8320f;
 .promise {
   margin-top: 1rem;
   color: #5c5c5c;
+}
+
+.promise a,
+.error a {
+  color: inherit;
+  text-underline-offset: 0.2em;
 }
 
 .error {

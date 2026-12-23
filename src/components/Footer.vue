@@ -13,7 +13,8 @@ export default {
   <footer class="footer">
     <p>
       A collective based in Chicago and Nashville. Founded by
-      <a href="https://rkdvis.com/" target="_blank" rel="noopener">Ramzi Dreessen</a>. © {{ currentYear }}
+      <a href="https://rkdvis.com/" target="_blank" rel="noopener">Ramzi Dreessen</a>.
+      <a href="mailto:hello@fixyourvibes.com">hello@fixyourvibes.com</a> © {{ currentYear }}
     </p>
   </footer>
 </template>
