@@ -1,4 +1,5 @@
 import { createApp, createSSRApp } from 'vue'
+import '@fontsource-variable/archivo/wdth.css'
 import './styles/reset.css'
 import App from './App.vue'
 

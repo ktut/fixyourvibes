@@ -21,6 +21,7 @@ export default {
       ],
       animationInterval: null,
       glitchIndex: 0, // Track which position shows special character
+      logoHidden: false, // copy is passing underneath
       logoInverted: false, // Track if logo should be inverted
       sceneOn: false // 3D backdrop is running; until then CSS paints the background
     }
@@ -75,6 +76,11 @@ export default {
         const rect = el.getBoundingClientRect()
         return rect.top + rect.height / 2
       }
+      const box = logo.getBoundingClientRect()
+      this.logoHidden = [...document.querySelectorAll('[data-text]')].some((el) => {
+        const r = el.getBoundingClientRect()
+        return r.top < box.bottom + 8 && r.bottom > box.top - 8 && r.left < box.right && r.right > box.left
+      })
       const y = middle(logo)
       this.logoInverted =
         y > middle(document.querySelector('[data-flip="night"]')) &&
@@ -87,15 +93,15 @@ export default {
 <template>
   <div class="app" :class="{ 'scene-on': sceneOn }">
     <SceneBackground @ready="sceneOn = $event" />
-    <LogoBot ref="logo" class="logo" :class="{ 'logo-inverted': logoInverted }" />
+    <LogoBot ref="logo" class="logo" :class="{ 'logo-inverted': logoInverted, 'logo-hidden': logoHidden }" />
     <main class="hero" data-chapter="0">
-      <h1>Your bull<span class="glitch"><span
+      <h1 data-text>Your bull<span class="glitch"><span
           v-for="item in glitchText"
           :key="item.key"
           class="glitch-char"
         >{{ item.char }}</span></span>t <br class="break-mobile hide-larger"/>vibe-coded app <br class="break-mobile"/>is going to break <br class="break-mobile hide-larger"/>in production.</h1>
-      <h2>Let us take a look instead.</h2>
-      <p class="hero-offer">We repair, secure and look after <span class="nowrap">AI-built</span> apps for businesses without a full-time engineering team.</p>
+      <h2 data-text>Let us take a look instead.</h2>
+      <p class="hero-offer" data-text>We repair, secure and look after <span class="nowrap">AI-built</span> apps for businesses without a full-time engineering team.</p>
     </main>
 
     <div class="transition-section" data-flip="night"></div>
@@ -103,9 +109,9 @@ export default {
     <section class="about-section">
       <div class="journey-container">
 
-        <h2 class="section-title-standalone" data-chapter="1">The Reality of AI-Generated Code</h2>
+        <h2 class="section-title-standalone" data-chapter="1" data-text>The Reality of AI-Generated Code</h2>
 
-        <div class="neuro-card content-card" data-chapter="2">
+        <div class="copy" data-chapter="2" data-text>
           <h3>The Problem</h3>
           <p>
             Modern AI code generators have democratized software development, but they've also
@@ -116,7 +122,7 @@ export default {
           </p>
         </div>
 
-        <div class="neuro-card content-card" data-chapter="3">
+        <div class="copy" data-chapter="3" data-text>
           <h3>Our Solution</h3>
           <p>
             We specialize in surgical refactoring and remediation of AI-generated SaaS applications.
@@ -127,18 +133,17 @@ export default {
           </p>
         </div>
 
-        <div class="neuro-card content-card large-card" data-chapter="4">
+        <div class="copy" data-chapter="4" data-text>
           <h3>Our Team</h3>
           <p>
-            We combine front-end precision with back-end
-            infrastructure expertise (Java, Spring Boot, Terraform, AWS) and strategic business
-            consulting to deliver comprehensive
-            solutions that don't just fix bugs—they transform fragile codebases into resilient,
-            production-ready systems.
+            Three senior Java engineers with about 20 years each in enterprise software, and a
+            design-system and interface specialist with about 15. Between us we cover the whole
+            app: front end, Java and Spring Boot services, and AWS infrastructure managed with
+            Terraform.
           </p>
         </div>
 
-        <div class="neuro-card content-card" data-chapter="5">
+        <div class="copy" data-chapter="5" data-text>
           <h3>Our Approach</h3>
           <p>
             Every engagement begins with a comprehensive technical audit. We trace through your
@@ -149,7 +154,7 @@ export default {
           </p>
         </div>
 
-        <div class="neuro-card content-card" data-chapter="6">
+        <div class="copy" data-chapter="6" data-text>
           <h3>Why It Matters</h3>
           <p>
             Your application is more than code—it's your business engine. When that engine is
@@ -171,8 +176,6 @@ export default {
 </template>
 
 <style lang="scss">
-@import url('https://fonts.googleapis.com/css2?family=Lora:wght@300;400;500;600&display=swap');
-
 @import './styles/global.scss';
 @import './styles/variables.scss';
 
@@ -190,7 +193,12 @@ export default {
   height: 60px;
   cursor: pointer;
   z-index: 1000;
-  transition: color 0.3s ease;
+  transition: color 0.3s ease, opacity 0.2s ease, visibility 0.2s;
+
+  &.logo-hidden {
+    opacity: 0;
+    visibility: hidden;
+  }
 
   &.logo-inverted {
     color: #fff;
@@ -234,13 +242,15 @@ export default {
   }
 
   h1 {
-    font-size: clamp(2.5rem, 6vw, 6rem);
+    font-size: clamp(2.5rem, 5.4vw, 5.6rem);
     font-weight: 800;
+    font-stretch: 112%;
+    letter-spacing: -0.035em;
     margin-bottom: 1.25rem;
-    line-height: 1.12;
+    line-height: 1.08;
 
     @media (max-width: 480px) {
-      font-size: 10.2vw; // keeps each line whole on small phones
+      font-size: 9.6vw; // keeps each line whole on small phones
     }
 
     background: $gradient-primary;
@@ -344,116 +354,58 @@ export default {
   z-index: 1;
   background: #0f0f0f;
   padding: clamp(5rem, 8vw, 8rem) $spacing-sm clamp(6rem, 14vh, 12rem);
+
+  @media (min-width: 900px) and (min-aspect-ratio: 9/10) {
+    padding-left: 0;
+  }
   min-height: auto;
 
   .journey-container {
-    position: relative;
-    max-width: $width-hero-max;
-    margin: 0 auto;
     display: flex;
     flex-direction: column;
     gap: clamp(24rem, 62vh, 44rem);
   }
 
-  .section-title-standalone {
-    font-size: clamp(2.5rem, 5vw, 4.5rem);
-    font-weight: 700;
-    background: linear-gradient(135deg, #ffffff 0%, #d3d3d3 50%, #a0a0a0 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-    letter-spacing: -0.03em;
-    line-height: 1.1;
-    text-align: center;
-    width: 100%;
-    text-wrap: balance;
-    // the scene's ash can pass right behind this title
-    filter: drop-shadow(0 0 6px rgba(15, 15, 15, 0.9)) drop-shadow(0 0 26px rgba(15, 15, 15, 0.95));
-  }
-
-  .neuro-card {
-    position: relative;
+  // Copy sits straight on the scene's background. On wide screens it keeps to
+  // a column on the left, clear of the logo, and the scene stays to the right.
+  [data-text] {
     width: 100%;
     max-width: 34rem;
-    padding: clamp(2.25rem, 3.2vw, 3.25rem);
-    background: rgba(13, 13, 13, 0.82);
-    box-shadow:
-      0 30px 80px rgba(0, 0, 0, 0.55),
-      inset 1px 1px 0 rgba(255, 255, 255, 0.09),
-      inset -1px -1px 0 rgba(255, 255, 255, 0.03);
-    transition: box-shadow 0.6s cubic-bezier(0.4, 0, 0.2, 1), transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    margin: 0 auto;
 
-    @media (max-width: 768px) {
-      padding: 2rem 1.75rem;
-      background: rgba(13, 13, 13, 0.86);
+    @media (min-width: 900px) and (min-aspect-ratio: 9/10) {
+      --beside: 1;
+      width: 36vw;
+      margin: 0 0 0 clamp(6.5rem, 9vw, 13rem);
+    }
+  }
+
+  .section-title-standalone {
+    font-size: clamp(2.5rem, 4.6vw, 4.75rem);
+    font-weight: 800;
+    font-stretch: 112%;
+    letter-spacing: -0.035em;
+    line-height: 1.05;
+    color: #f2f2f2;
+    text-wrap: balance;
+  }
+
+  .copy {
+    h3 {
+      margin-bottom: 1.25rem;
+      font-size: clamp(2rem, 3.2vw, 3rem);
+      font-weight: 700;
+      font-stretch: 112%;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      color: #f2f2f2;
     }
 
-    &.content-card {
-      h3 {
-        font-size: clamp(1.8rem, 3.5vw, 2.5rem);
-        font-weight: 600;
-        margin-bottom: 1.5rem;
-        color: #e0e0e0;
-        letter-spacing: -0.02em;
-
-        @media (max-width: 768px) {
-          margin-bottom: 1.5rem;
-        }
-      }
-
-      p {
-        font-family: 'Lora', 'Georgia', 'Times New Roman', serif;
-        font-size: clamp(1.05rem, 2vw, 1.2rem);
-        line-height: 1.7;
-        color: rgba(255, 255, 255, 0.78);
-        font-weight: 400;
-        text-wrap: pretty;
-
-        @media (max-width: 768px) {
-          line-height: 1.6;
-          font-size: 1.05rem;
-        }
-      }
-
-      .team-link {
-        color: #c0c0c0;
-        text-decoration: none;
-        font-weight: 500;
-        position: relative;
-        transition: all 0.3s ease;
-        border-bottom: 1px solid rgba(192, 192, 192, 0.3);
-
-        &:hover {
-          color: #ffffff;
-          border-bottom-color: #ffffff;
-        }
-      }
-    }
-
-    &:hover {
-      box-shadow:
-        0 36px 90px rgba(0, 0, 0, 0.65),
-        inset 1px 1px 0 rgba(255, 255, 255, 0.16),
-        inset -1px -1px 0 rgba(255, 255, 255, 0.05);
-      transform: translateY(-6px);
-    }
-
-    // cards alternate sides; the scene shifts to the open half
-    &:nth-child(even) {
-      margin-left: auto;
-      margin-right: 0;
-    }
-
-    &:nth-child(odd) {
-      margin-left: 0;
-      margin-right: auto;
-    }
-
-    @media (max-width: 768px) {
-      &:nth-child(n) {
-        margin-left: auto;
-        margin-right: auto;
-      }
+    p {
+      font-size: clamp(1.1rem, 1.35vw, 1.3rem);
+      line-height: 1.6;
+      color: rgba(255, 255, 255, 0.82);
+      text-wrap: pretty;
     }
   }
 }

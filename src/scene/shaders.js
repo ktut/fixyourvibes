@@ -622,6 +622,9 @@ uniform vec2 uGlowAt;
 uniform float uTime;
 uniform float uExposure;
 uniform float uFade;
+uniform vec4 uText[6];  // copy on screen: left, top, right, bottom in uv, y down
+uniform vec2 uOpen;     // the scene opens up from x to y (uv); for views that fill the screen
+uniform float uFeather; // how softly the scene recedes around it, in screen heights
 varying vec2 vUv;
 
 float h(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
@@ -651,6 +654,16 @@ void main() {
   hdr += bloom * mix(uBloom.x, uBloom.y, night);
   vec3 x = 1.0 - exp(-hdr * uExposure);
   x = pow(x, vec3(1.0 / 2.2)) * uFade;
+
+  // copy always sits on clean paper or clean night
+  float clear = 1.0;
+  for (int i = 0; i < 6; i++) {
+    vec4 r = uText[i];
+    vec2 q = (abs(vec2(vUv.x, y) - (r.xy + r.zw) * 0.5) - (r.zw - r.xy) * 0.5) * vec2(asp, 1.0);
+    clear *= smoothstep(0.012, 0.012 + uFeather, length(max(q, 0.0)));
+  }
+  clear *= smoothstep(uOpen.x, uOpen.y, vUv.x);
+  x *= clear;
 
   // night: light on #0f0f0f, with a faint pool of light behind the subject
   vec2 gp = (vUv - uGlowAt) * vec2(asp, 1.0);

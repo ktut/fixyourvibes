@@ -45,6 +45,7 @@ export default class ArchitectureScene {
     this.pointer = { x: 0, y: 0, tx: 0, ty: 0 }
     this.flip = { night: 2, nightSoft: 0.2, paper: 3, paperSoft: 0.2 }
     this.fade = 1
+    this.column = 0 // where the text column ends (0..1 of the width); 0 = no column
     this.life = 1e3 // seconds since the page loaded; drives the hero intro
     this.disposables = []
 
@@ -139,7 +140,7 @@ export default class ArchitectureScene {
       return {
         ...def, i, group, plate, els, ash, own, elU, ashU, y: 0,
         // junk is never quite square with the rest of the stack
-        skew: def.junk ? [(rng() - 0.5) * 0.7, 0, (rng() - 0.5) * 0.14, rng() > 0.5 ? 1 : -1] : [0, 0, 0, 1]
+        skew: def.junk ? [(rng() - 0.5) * 0.7, 0, (rng() - 0.5) * 0.14, 1] : [0, 0, 0, 1]
       }
     })
     this.realTextures = REALS.map((i) => this.layers[i].elU.uArt.value)
@@ -446,7 +447,8 @@ export default class ArchitectureScene {
     this.upMat = mat(glsl.UP_FRAG, { tSrc: { value: null }, tBase: { value: null }, uTexel: { value: new Vector2() }, uSpread: { value: 0.6 } })
     this.finalMat = mat(glsl.COMPOSITE_FRAG, {
       tScene: { value: null }, tBloom: { value: null }, uRes: { value: new Vector2(1, 1) }, uFlip: { value: new Vector4(2, 0.2, 3, 0.2) },
-      uBloom: { value: new Vector2(0.5, 1.7) }, uGlowAt: { value: new Vector2(0.5, 0.5) }, uTime: this.u.uTime, uExposure: { value: 1.15 }, uFade: { value: 1 }
+      uBloom: { value: new Vector2(0.5, 1.7) }, uGlowAt: { value: new Vector2(0.5, 0.5) }, uTime: this.u.uTime, uExposure: { value: 1.15 }, uFade: { value: 1 },
+      uText: { value: Array.from({ length: 6 }, () => new Vector4(-9, -9, -9, -9)) }, uFeather: { value: 0.08 }, uOpen: { value: new Vector2(-2, -1) }
     })
     this.quad = new FullScreenQuad()
   }
@@ -538,14 +540,17 @@ export default class ArchitectureScene {
     const el = s.el + Math.sin(t * 0.13 + 1) * 0.018 - this.pointer.y * 0.04
     u.uYaw.value = az
     const aspect = this.w / this.h
-    const dist = s.dist * (portrait ? 1.72 : Math.max(1, 1.5 / aspect))
+    // beside a text column, centre the stack in the open part and back off until it fits
+    const side = this.column ? smooth(0.2, 0.5, p) : 0
+    const fit = 6 / (Math.tan((cam.fov * Math.PI) / 360) * aspect * (1 - this.column) * 0.9)
+    const dist = lerp(s.dist * (portrait ? 1.72 : Math.max(1, 1.5 / aspect)), Math.max(s.dist, fit), side)
     const lookY = this.bottom + H * s.look
     const target = (this._target ||= new Vector3()).set(0, lookY, 0)
     cam.position.set(Math.sin(az) * Math.cos(el) * dist, lookY + Math.sin(el) * dist, Math.cos(az) * Math.cos(el) * dist)
     cam.lookAt(target)
     cam.updateProjectionMatrix()
     // lens shift keeps perspective straight while moving the subject off-centre
-    const sx = portrait ? 0 : s.sx, sy = portrait ? lerp(s.sy, -0.1, 0.35) : s.sy
+    const sx = portrait ? 0 : lerp(s.sx, this.column, side), sy = portrait ? lerp(s.sy, -0.1, 0.35) : s.sy
     cam.projectionMatrix.elements[8] = -sx
     cam.projectionMatrix.elements[9] = -sy
     cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert()
@@ -638,7 +643,12 @@ export default class ArchitectureScene {
     const f = this.finalMat.uniforms
     f.uFlip.value.set(this.flip.night, this.flip.nightSoft, this.flip.paper, this.flip.paperSoft)
     f.uGlowAt.value.set(0.5 + sx * 0.5, 0.5 + sy * 0.5)
-    f.uFade.value = this.fade
+    // the scene bows out for the contact form
+    f.uFade.value = this.fade * (1 - smooth(6.35, 6.85, p))
+    f.uFeather.value = this.w < this.h * 0.9 ? 0.2 : 0.08
+    // the city runs edge to edge, so the whole text side goes dark instead of a patch
+    const city = this.column ? smooth(5.05, 5.4, p) * (1 - smooth(6.6, 6.95, p)) : 0
+    f.uOpen.value.set(lerp(-1.2, this.column - 0.06, city), lerp(-0.6, this.column + 0.3, city))
   }
 
   render(p, t) {

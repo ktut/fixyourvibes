@@ -11,6 +11,8 @@ export default {
     this.reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
     try {
       const { default: ArchitectureScene } = await import('../scene/ArchitectureScene.js')
+      // the scene prints its labels in the site's typeface
+      await Promise.all([500, 700].map((w) => document.fonts.load(`${w} 40px "Archivo Variable"`))).catch(() => {})
       if (!this.alive) return
       this.scene = new ArchitectureScene(this.$refs.host, { mobile })
     } catch (error) {
@@ -79,6 +81,14 @@ export default {
         .sort((a, b) => a.dataset.chapter - b.dataset.chapter)
         .map((el) => at(el))
         .map(({ top, h }) => Math.min(top + h / 2, end))
+      this.texts = [...document.querySelectorAll('[data-text]')].map((el) => {
+        const r = el.getBoundingClientRect()
+        return { ...at(el), left: r.left, right: r.right }
+      })
+      // set by the stylesheet when the copy runs down the left-hand side
+      const column = document.querySelector('.about-section [data-text]')
+      const beside = getComputedStyle(column).getPropertyValue('--beside').trim() === '1'
+      this.scene.column = beside ? (column.getBoundingClientRect().left + column.offsetWidth) / window.innerWidth : 0
       this.dusk = at(document.querySelector('[data-flip="night"]'))
       this.dawn = at(document.querySelector('[data-flip="paper"]'))
     },
@@ -98,6 +108,13 @@ export default {
       f.nightSoft = Math.max(0.06, (this.dusk.h * 0.42) / this.vh)
       f.paper = (this.dawn.top + this.dawn.h * 0.5 - y) / this.vh
       f.paperSoft = Math.max(0.06, (this.dawn.h * 0.42) / this.vh)
+      const w = window.innerWidth
+      const seen = this.texts.filter((t) => t.top - y < this.vh * 1.2 && t.top + t.h - y > -this.vh * 0.2)
+      this.scene.finalMat.uniforms.uText.value.forEach((v, i) => {
+        const t = seen[i]
+        if (t) v.set(t.left / w, (t.top - y) / this.vh, t.right / w, (t.top + t.h - y) / this.vh)
+        else v.set(-9, -9, -9, -9)
+      })
     },
     tick(now) {
       this.raf = requestAnimationFrame(this.tick)

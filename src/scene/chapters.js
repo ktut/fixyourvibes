@@ -4,6 +4,7 @@
 //  az, el     camera orbit (radians)          dist   camera distance
 //  look       height it looks at, 0 = bottom layer .. 1 = top layer
 //  sx, sy     where the subject sits on screen (-1..1)
+//             (after the hero, wide screens override sx to sit beside the text)
 //  focus      which layer is sharp, 0..1      ap     aperture (depth of field)
 //  gap        spacing between layers          lift   how far cards float off the glass
 //  erode      how much of the UI has burned away    ash   particle density
@@ -17,17 +18,17 @@ export const CHAPTERS = [
   // hero: the demo works. Then it ships. (See INTRO in ArchitectureScene.js)
   { az: -0.3, el: 0.74, dist: 19.5, look: 1, sx: -0.06, sy: -0.63, focus: 1, ap: 0.14, gap: 0.62, lift: 1, erode: 0.42, ash: 0.75, glitch: 0.25, loose: 0.55, fault: 0.5, wires: 0, rogue: 0, flow: 0.8, spot: 0, scan: 0, clones: 0, dust: 0.08 },
   // the reality: orbit past the interface to the system underneath it
-  { az: 0.42, el: 0.42, dist: 25, look: 1, sx: 0, sy: -0.4, focus: 0.85, ap: 0.24, gap: 2.4, lift: 1, erode: 0.3, ash: 0.8, glitch: 0.4, loose: 0.3, fault: 0.6, wires: 1, rogue: 0, flow: 1, spot: 0, scan: 0, clones: 0, dust: 0.45 },
+  { az: 0.42, el: 0.42, dist: 26, look: 0.6, sx: 0, sy: -0.06, focus: 0.85, ap: 0.24, gap: 2.4, lift: 1, erode: 0.3, ash: 0.8, glitch: 0.4, loose: 0.3, fault: 0.6, wires: 1, rogue: 0, flow: 1, spot: 0, scan: 0, clones: 0, dust: 0.45 },
   // the problem: layers nobody needs, duplicated services, a browser wired to the database
-  { az: 0.46, el: 0.42, dist: 30.5, look: 0.5, sx: -0.41, sy: 0, focus: 0.6, ap: 0.16, gap: 2.25, lift: 1, erode: 0.24, ash: 0.8, glitch: 0.6, loose: 0.2, fault: 1, wires: 1, rogue: 1, flow: 1, spot: 0, scan: 0, clones: 0, dust: 0.4 },
+  { az: 0.46, el: 0.42, dist: 30.5, look: 0.5, sx: 0, sy: 0, focus: 0.6, ap: 0.16, gap: 2.25, lift: 1, erode: 0.24, ash: 0.8, glitch: 0.6, loose: 0.2, fault: 1, wires: 1, rogue: 1, flow: 1, spot: 0, scan: 0, clones: 0, dust: 0.4 },
   // the solution: the surplus slides out and burns off
-  { az: -0.5, el: 0.44, dist: 27, look: 0.5, sx: 0.4, sy: 0, focus: 0.6, ap: 0.18, gap: 2.15, lift: 1, erode: 0, ash: 1, glitch: 0, loose: 0, fault: 0.4, wires: 1, rogue: 0, flow: 1, spot: 0, scan: 0, clones: 0, dust: 0.4 },
+  { az: -0.5, el: 0.44, dist: 27, look: 0.5, sx: 0, sy: 0, focus: 0.6, ap: 0.18, gap: 2.15, lift: 1, erode: 0, ash: 1, glitch: 0, loose: 0, fault: 0.4, wires: 1, rogue: 0, flow: 1, spot: 0, scan: 0, clones: 0, dust: 0.4 },
   // the team: rack focus, frontend to hosting
-  { az: 0.46, el: 0.46, dist: 26.5, look: 0.5, sx: -0.42, sy: 0, focus: 0.5, ap: 0.5, gap: 2.75, lift: 1.1, erode: 0, ash: 0, glitch: 0, loose: 0, fault: 0, wires: 1, rogue: 0, flow: 1, spot: 1, scan: 0, clones: 0, dust: 0.5 },
+  { az: 0.46, el: 0.46, dist: 26.5, look: 0.5, sx: 0, sy: 0, focus: 0.5, ap: 0.5, gap: 2.75, lift: 1.1, erode: 0, ash: 0, glitch: 0, loose: 0, fault: 0, wires: 1, rogue: 0, flow: 1, spot: 1, scan: 0, clones: 0, dust: 0.5 },
   // the approach: the audit plane traces every tier and clears what it finds
-  { az: -0.5, el: 0.44, dist: 27, look: 0.5, sx: 0.4, sy: 0, focus: 0.55, ap: 0.16, gap: 2.75, lift: 1, erode: 0, ash: 0, glitch: 0, loose: 0, fault: 1, wires: 1, rogue: 1, flow: 1, spot: 0, scan: 1, clones: 0, dust: 0.4 },
+  { az: -0.5, el: 0.44, dist: 27, look: 0.5, sx: 0, sy: 0, focus: 0.55, ap: 0.16, gap: 2.75, lift: 1, erode: 0, ash: 0, glitch: 0, loose: 0, fault: 1, wires: 1, rogue: 1, flow: 1, spot: 0, scan: 1, clones: 0, dust: 0.4 },
   // why it matters: the engine scales out
-  { az: 0.5, el: 0.4, dist: 50, look: 0.5, sx: -0.3, sy: -0.08, focus: 0.6, ap: 0.4, gap: 1.5, lift: 1, erode: 0, ash: 0, glitch: 0, loose: 0, fault: 0, wires: 1, rogue: 0, flow: 1.4, spot: 0, scan: 0, clones: 1, dust: 0.4 },
+  { az: 0.5, el: 0.4, dist: 50, look: 0.5, sx: 0, sy: -0.08, focus: 0.6, ap: 0.4, gap: 1.5, lift: 1, erode: 0, ash: 0, glitch: 0, loose: 0, fault: 0, wires: 1, rogue: 0, flow: 1.4, spot: 0, scan: 0, clones: 1, dust: 0.4 },
   // contact: whole again, back in daylight
   { az: 0.24, el: 0.82, dist: 17, look: 0.9, sx: 0, sy: -0.04, focus: 1, ap: 0.2, gap: 0.62, lift: 0.9, erode: 0, ash: 0, glitch: 0, loose: 0, fault: 0, wires: 0, rogue: 0, flow: 0.8, spot: 0, scan: 0, clones: 0, dust: 0.05 }
 ]

@@ -20,7 +20,7 @@ export const SLAB = 0.42 // thickness of a tier; its front edge carries the name
 export const COLUMNS = [-3.6, -1.2, 1.2, 3.6]
 
 const MONO = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace'
-const SANS = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif'
+const SANS = '"Archivo Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif'
 
 export function mulberry32(seed) {
   let a = seed >>> 0
@@ -159,7 +159,7 @@ class Art {
 
   text(str, x, y, size, { ink = 0.8, hot = 0, weight = 500, align = 'left', mono = false, max } = {}) {
     const c = this.ctx
-    c.font = `${weight} ${size}px ${mono ? MONO : SANS}`
+    c.font = `${weight} ${weight >= 700 ? 'semi-expanded ' : ''}${size}px ${mono ? MONO : SANS}`
     c.textAlign = align
     c.textBaseline = 'middle'
     c.fillStyle = rgb(ink, hot)
