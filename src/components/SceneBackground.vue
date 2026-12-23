@@ -26,6 +26,7 @@ export default {
     this.epoch = performance.now()
     this.last = this.epoch
     this.slow = 0
+    this.life = 0
 
     this.canvas = this.scene.renderer.domElement
     this.canvas.addEventListener('webglcontextlost', this.onLost)
@@ -105,8 +106,11 @@ export default {
       const scene = this.scene
       this.syncFlip()
       const target = this.targetP()
-      const intro = Math.min(1, (now - this.epoch) / 1400)
+      // counts only visible time, so a background tab doesn't miss the intro
+      this.life += dt
+      const intro = Math.min(1, this.life / 0.9)
       scene.fade = intro * (2 - intro)
+      scene.life = this.reduced ? 1e3 : this.life
 
       if (this.reduced) {
         // no camera travel: cut between still compositions behind a short dip
@@ -121,6 +125,7 @@ export default {
       }
       if (import.meta.env.DEV && this.debug) {
         scene.fade = 1
+        scene.life = this.debug.life ?? 1e3
         scene.render(this.debug.p ?? target, this.debug.t)
         return
       }

@@ -28,7 +28,7 @@ float vnoise(vec2 p) {
 float erodeField(vec2 p, float s) {
   float n = vnoise(p * 0.8 + s * 13.1) * 0.55 + vnoise(p * 2.6 + s * 7.7) * 0.3 + vnoise(p * 9.0 + s) * 0.15;
   float g = 1.0 - (dot(p, vec2(0.93, -0.36)) / 11.6 + 0.5);
-  return n * 0.42 + g * 0.58;
+  return n * 0.27 + g * 0.73; // mostly directional: a clean front, no stray holes
 }
 float sdRound(vec2 p, vec2 b, float r) {
   r = min(r, min(b.x, b.y));
@@ -55,6 +55,7 @@ export const PLATE_VERT = /* glsl */ `
 ${COMMON}
 attribute float aShell;
 uniform vec2 uHalf;
+uniform float uThick;
 varying vec2 vP;
 varying float vCoc;
 varying float vShell;
@@ -65,7 +66,7 @@ void main() {
   float pad = coc(-c.z) * 1.3 + 0.5;
   vec2 p = position.xy * 2.0 * (uHalf + pad);
   vP = p;
-  vec4 w = modelMatrix * vec4(p.x, -aShell * 0.13, p.y, 1.0);
+  vec4 w = modelMatrix * vec4(p.x, -aShell * uThick, p.y, 1.0);
   vW = w.xyz;
   vec4 mv = viewMatrix * w;
   vCoc = coc(-mv.z);
@@ -82,39 +83,38 @@ varying float vShell;
 varying vec3 vW;
 void main() {
   float d = sdRound(vP, uHalf, 0.16);
+  // the inside of an intact slab is never seen
+  if (vShell > 0.001 && uErode < 0.004 && d < -0.6) discard;
   float aa = length(vec2(dFdx(d), dFdy(d))) * 0.8 + vCoc;
   float m = 1.0 - smoothstep(-aa, aa, d);
 
   // edge-lit rim
-  float w = vShell > 0.0 ? 0.011 : 0.017;
+  float w = 0.018;
   float r = w + aa * 0.62;
   float rim = exp(-(d * d) / (r * r)) * w / r;
-  float halo = exp(-abs(d) * 5.0) * 0.022 * (1.0 - smoothstep(0.1, 0.48, d));
+  float halo = exp(-abs(d) * 5.0) * 0.02 * (1.0 - smoothstep(0.1, 0.48, d));
 
   vec3 col = vec3(0.0);
   float a = 0.0;
-  float e = erodeField(clamp(vP, -uHalf, uHalf), uSeed);
+  float e = uErode < 0.004 ? 1.0 : erodeField(clamp(vP, -uHalf, uHalf), uSeed);
   float vis = smoothstep(uErode, uErode + 0.012 + vCoc * 0.06, e);
   float scan = scanGlow(vW.y);
 
   if (vShell < 0.01) {
-    // engraved dot grid
-    vec2 g = (fract(vP / 0.25) - 0.5) * 0.25;
-    float gr = 0.011 + aa * 0.8;
-    float dots = exp(-dot(g, g) / (gr * gr)) * min(1.0, 0.00028 / (gr * gr)) ;
-    // softbox sheen sliding over the glass
+    // softbox sheen sliding over a plain, opaque surface
     vec3 V = normalize(cameraPosition - vW);
     float sheen = pow(max(0.0, 1.0 - abs(dot(V.xz, vec2(0.45, 0.6)) - 0.28 - vP.x * 0.045 + vP.y * 0.03)), 9.0);
-    col = vec3(rim * 0.95 + halo * 0.5 + (dots * 0.34 + sheen * 0.026 + 0.0075) * m);
-    col += scan * (dots * 1.6 + rim * 2.6 + 0.05) * m;
-    a = m * 0.72;
+    col = vec3(rim * 1.05 + halo * 0.5 + (sheen * 0.012 + 0.0055) * m);
+    col += scan * (rim * 2.2 + 0.03) * m;
+    a = m;
   } else {
-    col = vec3(rim * 0.30 * (1.0 - vShell * 0.6));
-    col += scan * rim * 1.4;
-    a = m * 0.1;
+    // the solid edge of the slab
+    col = vec3(mix(0.017, 0.009, vShell) * m + rim * 0.3 * step(0.99, vShell));
+    col += scan * 0.05 * m;
+    a = m;
   }
-  float burn = smoothstep(uErode + 0.05, uErode, e) * step(0.02, uErode) * m;
-  col += burn * 0.22 * (1.0 - vShell);
+  float burn = smoothstep(uErode + 0.025, uErode, e) * step(0.02, uErode) * m;
+  col += burn * 0.08 * (1.0 - vShell);
   col *= vis * uGlow * uAlpha;
   a *= vis * uAlpha;
   gl_FragColor = vec4(col, a);
@@ -125,12 +125,16 @@ export const ELEMENT_VERT = /* glsl */ `
 ${COMMON}
 attribute vec4 iRect;  // centre x, centre z, width, depth
 attribute vec4 iA;     // lift, extrusion depth, seed, fault
-attribute vec4 iB;     // corner radius, shell 0..1, looseness, samples ground art
+attribute vec4 iB;     // corner radius, shell 0..1 (+10 = outlined), looseness, kind
+attribute vec2 iC;     // where its artwork sits on the canvas
+// kind: 0 card, 1 container (second canvas), 2 upright sign, 3 sign wrapped round a cylinder
 uniform float uBreak;
 uniform float uLift;
+uniform float uYaw;    // keeps names on cylinders facing the camera
 varying vec2 vRel;
 varying vec2 vHalf;
 varying vec2 vHome;
+varying vec2 vArt;
 varying vec4 vA;
 varying vec4 vB;
 varying float vCoc;
@@ -154,11 +158,20 @@ void main() {
   vec4 cv = modelViewMatrix * vec4(base, 1.0);
   float pad = coc(-cv.z) * 1.3 + 0.03;
   vec2 rel = position.xy * (iRect.zw + 2.0 * pad);
-  vec3 p = base + rotate(axis, ang) * vec3(rel.x, -iB.y * iA.y * uLift, rel.y);
+  bool upright = iB.w > 1.5;
+  vec3 local = vec3(rel.x, -mod(iB.y, 10.0) * iA.y * uLift, rel.y);
+  if (upright) {
+    local = vec3(rel.x, rel.y * uLift, 0.0);
+    // spines hang off the slab, which never flattens
+    if (iA.x < 0.0) { base.y = iA.x; local.y = rel.y; }
+    if (iB.w > 2.5) local = vec3(sin(rel.x / iA.y + uYaw) * iA.y, local.y, cos(rel.x / iA.y + uYaw) * iA.y);
+  }
+  vec3 p = base + rotate(axis, ang) * local;
 
   vRel = rel;
   vHalf = iRect.zw * 0.5;
-  vHome = iRect.xy + rel;
+  vHome = iRect.xy + (upright ? vec2(rel.x, 0.0) : rel);
+  vArt = iC + (upright ? vec2(rel.x, -rel.y) : rel);
   vA = iA;
   vB = iB;
   vec4 w = modelMatrix * vec4(p, 1.0);
@@ -174,24 +187,23 @@ ${LAYER_UNIFORMS}
 uniform sampler2D uArt;
 uniform sampler2D uArtB;
 uniform sampler2D uArtG;
-uniform float uGScale;
 uniform float uGlitch;
 uniform float uInk;
 varying vec2 vRel;
 varying vec2 vHalf;
 varying vec2 vHome;
+varying vec2 vArt;
 varying vec4 vA;
 varying vec4 vB;
 varying float vCoc;
 varying vec3 vW;
 const vec2 SIZE = vec2(2048.0, 1408.0);
 
-vec3 blurArt(sampler2D t, vec2 uv, vec2 dx, vec2 dy, float r, float res) {
-  float g = max(length(dx * SIZE), length(dy * SIZE)) * res;
-  r *= res;
+vec3 blurArt(sampler2D t, vec2 uv, vec2 dx, vec2 dy, float r) {
+  float g = max(length(dx * SIZE), length(dy * SIZE));
   float k = max(1.0, r * 1.15 / max(g, 0.001));
   if (r < 0.8) return textureGrad(t, uv, dx, dy).rgb;
-  vec2 o = r * 0.7 / (SIZE * res);
+  vec2 o = r * 0.7 / SIZE;
   vec3 c = textureGrad(t, uv, dx * k, dy * k).rgb * 1.5;
   c += textureGrad(t, uv + o * vec2(1.0, 0.0), dx * k, dy * k).rgb;
   c += textureGrad(t, uv + o * vec2(0.5, 0.87), dx * k, dy * k).rgb;
@@ -205,47 +217,49 @@ vec3 blurArt(sampler2D t, vec2 uv, vec2 dx, vec2 dy, float r, float res) {
 void main() {
   float seed = vA.z;
   float d = sdRound(vRel, vHalf, vB.x);
+  if (vB.y > 0.001 && uErode < 0.004 && d < -0.35) discard;
   float aa = length(vec2(dFdx(d), dFdy(d))) * 0.8 + vCoc;
   float m = 1.0 - smoothstep(-aa, aa, d);
 
-  float e = erodeField(vHome, uSeed);
+  float e = uErode < 0.004 ? 1.0 : erodeField(vHome, uSeed);
   float vis = smoothstep(uErode, uErode + 0.012 + vCoc * 0.06, e);
-  float burn = smoothstep(uErode + 0.07, uErode, e) * step(0.02, uErode);
+  float burn = smoothstep(uErode + 0.035, uErode, e) * step(0.02, uErode);
   float scan = scanGlow(vW.y);
   float fault = vA.w * uFault * unscanned(vW.y) * (0.62 + 0.38 * sin(uTime * 3.2 + seed * 40.0));
 
   vec3 col;
   float a;
   if (vB.y > 0.001) {
-    // extrusion: a stack of outlines reads as solid, edge-lit glass
-    float w = 0.012, r = w + aa * 0.62;
-    float rim = exp(-(d * d) / (r * r)) * w / r;
-    col = vec3(rim * (0.62 - vB.y * 0.36) + m * 0.004) * (1.0 + scan * 2.0);
-    a = m * 0.26;
+    // extrusion: opaque slices that add up to one solid, softly lit side
+    float shell = mod(vB.y, 10.0);
+    float w = 0.014, r = w + aa * 0.62;
+    float rim = exp(-(d * d) / (r * r)) * w / r * step(5.0, vB.y);
+    col = mix(vec3(1.0), RED * 2.6, fault) * (mix(0.03, 0.011, shell) * m + rim * 0.4) * (1.0 + scan * 2.0);
+    a = m;
   } else {
     // corrupted UI: elements flip to their production-error twin
     float tick = floor(uTime * 0.55 + seed * 9.0);
     float ft = fract(uTime * 0.55 + seed * 9.0);
     float bad = step(1.0 - uGlitch, h11(seed * 91.0 + tick * 3.7));
-    float jolt = step(ft, 0.09) * step(0.001, uGlitch);
-    vec2 uv = vec2(vHome.x / 10.0 + 0.5, 1.0 - (vHome.y + 3.2) * 204.8 / SIZE.y);
+    float jolt = step(ft, 0.09) * bad;
+    vec2 uv = vec2(vArt.x / 10.0 + 0.5, 1.0 - (vArt.y + 3.2) * 204.8 / SIZE.y);
     vec2 dx = dFdx(uv), dy = dFdy(uv);
     float slice = h21(vec2(floor(uv.y * 90.0), floor(uTime * 24.0) + seed));
     uv.x += jolt * (slice - 0.5) * 0.035 * step(0.45, slice);
     float r = vCoc * 204.8;
     vec3 art;
-    if (vB.w > 0.5) art = blurArt(uArtG, uv, dx, dy, r, uGScale);
-    else if (bad > 0.5) art = blurArt(uArtB, uv, dx, dy, r, 1.0);
-    else art = blurArt(uArt, uv, dx, dy, r, 1.0);
+    if (vB.w > 0.5) art = blurArt(uArtG, uv, dx, dy, r);
+    else if (bad > 0.5) art = blurArt(uArtB, uv, dx, dy, r);
+    else art = blurArt(uArt, uv, dx, dy, r);
 
     float ink = art.r * uInk + art.g * 3.1;
-    col = vec3(ink + art.b * 0.016);
+    col = vec3(ink + art.b * 0.014);
     col = mix(col, (ink * 4.2 + art.b * 0.045) * RED, max(fault, bad * vA.w * 0.85));
     col += scan * vec3(art.r * 1.9 + art.b * 0.05);
-    a = art.b * 0.86 * m;
+    a = art.b * m;
     col *= m;
   }
-  col += col * burn * 2.4 + burn * a * 0.12;
+  col += col * burn * 2.0 + burn * a * 0.02;
   col *= vis * uGlow * uAlpha;
   gl_FragColor = vec4(col, a * vis * uAlpha);
 }`
@@ -294,6 +308,9 @@ attribute float aLum;
 uniform vec3 uWind;
 uniform float uAsh;
 uniform float uReach;
+uniform float uSince;   // seconds since the break began
+uniform float uBreakS;  // how long the front takes to travel
+uniform float uFull;    // erosion once it has finished
 ${POINT_FN}
 void main() {
   float e = erodeField(position.xz, uSeed);
@@ -316,6 +333,9 @@ void main() {
   p += (aS.wxz - 0.5) * vec3(1.0, 1.5, 1.2) * sqrt(go) * 0.9;
   float fade = smoothstep(0.0, 0.03, a) * pow(1.0 - a, 1.35);
   fade *= 1.0 - smoothstep(0.55, 1.0, k);
+  // nothing may have left before the front reached this spot
+  float reached = uBreakS * (1.0 - pow(max(0.0, 1.0 - e / max(uFull, 0.001)), 0.45));
+  fade *= step(a * life, uSince - reached);
   float size = mix(0.008, 0.021, aS.w * aS.w) * (aS.z > 0.985 ? 2.3 : 1.0);
   float hot = smoothstep(0.10, 0.0, a);
   vec3 col = vec3(aLum * (1.0 + hot * 2.5) * (aS.z > 0.985 ? 2.2 : 1.0));
@@ -348,38 +368,38 @@ void main() {
 }`
 export const DUST_FRAG = BOKEH_FRAG
 
-// --------------------------------------- fibres carrying requests between tiers
-export const FIBER_VERT = /* glsl */ `
+// ------------------------------------------- wires: who actually talks to whom
+export const WIRE_VERT = /* glsl */ `
 ${COMMON}
 attribute vec3 iP0;
 attribute vec3 iP1;
-attribute vec4 iF;   // layer a, layer b, seed, fault
+attribute vec4 iF;   // layer a, layer b, seed, width
+attribute vec4 iG;   // bulge x (or arc height on one tier), bulge z, kind, which ends sit on blocks
+// kind: 0 healthy call, 1 rogue shortcut, 2 call that fails
 uniform mat4 uLM[LAYERS];
-uniform float uTangle;
+uniform float uLiftK;
 uniform float uAspect;
 varying float vT;
 varying float vV;
 varying float vE;
 varying vec4 vF;
+varying float vKind;
 varying float vY;
 varying float vSoft;
 
+// leaves and arrives vertically, like cable dressed into a loom
 vec3 path(float t, vec3 a, vec3 b) {
-  float h = max(a.y - b.y, 0.2);
-  vec3 c = a - vec3(0.0, h * 0.62, 0.0);
-  vec3 d = b + vec3(0.0, h * 0.62, 0.0);
+  bool same = abs(iF.x - iF.y) < 0.5;
+  vec3 lean = same ? vec3(0.0) : vec3(iG.x, 0.0, iG.y);
+  float drop = same ? -iG.x : (a.y - b.y) * 0.55;
+  vec3 c = a + lean - vec3(0.0, drop, 0.0);
+  vec3 d = b + lean + vec3(0.0, same ? -drop : drop, 0.0);
   float u = 1.0 - t;
-  vec3 p = u*u*u*a + 3.0*u*u*t*c + 3.0*u*t*t*d + t*t*t*b;
-  float s = iF.z * 61.0;
-  float env = sin(3.14159 * t) * uTangle;
-  p += env * (0.6 + 1.5 * h11(iF.z * 91.0)) * vec3(sin(t * 5.0 + s + uTime * 0.35) * 1.9,
-                  sin(t * 3.0 + s * 1.7) * 0.4,
-                  cos(t * 4.5 + s * 2.3 - uTime * 0.28) * 1.7);
-  return p;
+  return u*u*u*a + 3.0*u*u*t*c + 3.0*u*t*t*d + t*t*t*b;
 }
 void main() {
-  vec3 a = (uLM[int(iF.x)] * vec4(iP0, 1.0)).xyz;
-  vec3 b = (uLM[int(iF.y)] * vec4(iP1, 1.0)).xyz;
+  vec3 a = (uLM[int(iF.x)] * vec4(iP0 * vec3(1.0, iG.w > 1.5 ? uLiftK : 1.0, 1.0), 1.0)).xyz;
+  vec3 b = (uLM[int(iF.y)] * vec4(iP1 * vec3(1.0, iG.w > 0.5 ? uLiftK : 1.0, 1.0), 1.0)).xyz;
   float t = position.x;
   vec3 p = path(t, a, b);
   vec3 q = path(t + 0.012, a, b);
@@ -390,7 +410,7 @@ void main() {
   dir.x *= uAspect;
   dir = normalize(dir + 1e-6);
   float dist = -mv.z;
-  float w = 0.0095;
+  float w = iF.w;
   float r = max(w + min(coc(dist), 0.075), 0.95 * dist / uPx) * 1.9;
   vE = min(1.0, w * 1.9 / r);
   vSoft = r / max(1.0, distance(a, b));
@@ -398,41 +418,58 @@ void main() {
   vT = t;
   vV = position.y;
   vF = iF;
+  vKind = iG.z;
   vY = p.y;
   gl_Position = cp;
 }`
 
-export const FIBER_FRAG = /* glsl */ `
+export const WIRE_FRAG = /* glsl */ `
 ${COMMON}
 ${LAYER_UNIFORMS}
 uniform float uFlow;
-uniform float uTangle;
 varying float vT;
 varying float vV;
 varying float vE;
 varying vec4 vF;
+varying float vKind;
 varying float vY;
 varying float vSoft;
-float comet(float x, float tail, float k) {
-  // x runs 0 at the head to 1 at the end of the tail
-  float head = k + vSoft * 1.6;
-  float lead = exp(-pow((1.0 - x) / head, 2.0));
-  return pow(1.0 - x, tail) * 0.8 + (exp(-pow(x / head, 2.0)) + lead) * 6.5 * k / head;
-}
 void main() {
   float prof = exp(-vV * vV * 3.6);
   float s = vF.z;
-  float way = h11(s * 47.0) > 0.35 ? vT : 1.0 - vT;
-  float speed = 0.22 + h11(s * 29.0) * 0.34;
-  float x1 = fract(way - uTime * speed + s * 7.0);
-  float x2 = fract(way - uTime * speed * 0.73 + s * 13.0 + 0.4);
-  float pulse = comet(x1, 7.0, 0.012) + comet(x2, 11.0, 0.008) * 0.75;
-  float fault = vF.w * uFault * unscanned(vY);
-  float cut = mix(1.0, step(0.35, h11(floor(uTime * 9.0) + s * 77.0)), fault);
-  float I = (0.15 + uTangle * 0.3 + pulse * uFlow) * cut + scanGlow(vY) * 1.2;
-  vec3 col = mix(vec3(1.0), RED * 2.0, fault) * I * prof * vE;
-  col *= smoothstep(0.0, 0.03, vT) * smoothstep(1.0, 0.97, vT);
-  gl_FragColor = vec4(col * uGlow * uAlpha, 0.0);
+  // one request at a time, with a short tail
+  float x = fract(vT - uTime * (0.3 + h11(s * 29.0) * 0.2) + s * 7.0);
+  float head = 0.05 + vSoft * 1.6;
+  float pulse = pow(x, 6.0) * 0.9 + exp(-pow((1.0 - x) / head, 2.0)) * 2.2;
+  float live = 1.0, red = 0.0;
+  if (vKind > 1.5) red = uFault * unscanned(vY);
+  else if (vKind > 0.5) { red = 1.0; live = unscanned(vY); }
+  // failing calls drop out and retry
+  float cut = mix(1.0, step(0.3, h11(floor(uTime * 5.0) + s * 77.0)), red * step(1.5, vKind));
+  vec3 col = mix(vec3(0.17 + pulse * uFlow), RED * (0.95 + pulse * 1.7), red) * cut;
+  gl_FragColor = vec4(col * live * prof * vE * uGlow * uAlpha, 0.0);
+}`
+
+// ------------------------------------- the click that ships it (hero intro)
+export const CURSOR_VERT = /* glsl */ `
+uniform vec2 uPos;
+varying vec2 vP;
+void main() {
+  vP = position.xy * 3.0;
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(uPos.x + vP.x, 0.6, uPos.y + vP.y, 1.0);
+}`
+export const CURSOR_FRAG = /* glsl */ `
+uniform sampler2D uArt;
+uniform float uShow;
+uniform float uRing;   // 0..1 after the click
+varying vec2 vP;
+void main() {
+  // the artwork's tip is at its top left
+  vec2 uv = vec2(vP.x, -vP.y) / 0.95 + vec2(0.12, 0.88 );
+  vec3 art = all(greaterThan(uv, vec2(0.0))) && all(lessThan(uv, vec2(1.0))) ? texture2D(uArt, uv).rgb : vec3(0.0);
+  float d = length(vP) - uRing * 1.25;
+  float ring = exp(-d * d * 420.0) * pow(1.0 - uRing, 1.6) * step(0.001, uRing);
+  gl_FragColor = vec4(vec3(art.r * 2.4 + ring * 1.6) * uShow, art.b * uShow);
 }`
 
 // ------------------------------------------------------ the audit scan plane
@@ -454,7 +491,7 @@ void main() {
   float gr = 0.006 + aa * 0.6;
   float grid = exp(-pow(min(0.25 - g.x, 0.25 - g.y) / gr, 2.0)) * min(1.0, 0.006 / gr);
   float sweep = pow(1.0 - fract(vP.x / 12.4 + 0.5 - uTime * 0.32), 7.0);
-  float col = rim * 6.0 + exp(-abs(d) * 3.2) * 0.10 + m * (0.02 + grid * (0.35 + sweep * 2.6) + sweep * 0.05);
+  float col = rim * 6.0 + exp(-abs(d) * 3.2) * 0.10 + m * (0.02 + grid * (0.10 + sweep * 0.9) + sweep * 0.05);
   gl_FragColor = vec4(vec3(col) * uAlpha, m * 0.12 * uAlpha);
 }`
 
@@ -505,8 +542,8 @@ void main() {
   vec3 art = textureGrad(uArt, vUv2, dx * k, dy * k).rgb;
   float tw = 0.75 + 0.25 * sin(uTime * (0.7 + vSeed) + vSeed * 50.0);
   float haze = exp(-max(0.0, vDist - uFocus * 0.8) * 0.034);
-  float col = (rim * 0.42 + (art.r * 0.16 + art.g * 5.5 * tw + 0.002) * m) * vK * haze;
-  gl_FragColor = vec4(vec3(col), m * 0.7 * vK);
+  float col = (rim * 0.5 + (art.r * 0.13 + art.g * 5.0 * tw + 0.002) * m) * vK * haze;
+  gl_FragColor = vec4(vec3(col), m * vK);
 }`
 
 // traffic streaming between the copies

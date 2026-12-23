@@ -10,19 +10,23 @@ import * as art from './art.js'
 import * as glsl from './shaders.js'
 import { blendChapters, junkPresence } from './chapters.js'
 
-const { PLATE_W, PLATE_D, ART_W, ART_H, PX, mulberry32 } = art
+const { PLATE_W, PLATE_D, ART_W, ART_H, PX, SLAB, SHIP, COLUMNS, CALLS, mulberry32 } = art
 
-// Top to bottom. J* are the surplus layers that only exist in "The Problem".
+// Top to bottom: four real tiers, plus surplus layers that only exist around
+// "The Problem" and get cut in "Our Solution".
 const STACK = [
-  { real: 0 }, { junk: 'copies' }, { junk: 'abstractions' },
-  { real: 1 }, { junk: 'code' }, { junk: 'copies' },
-  { real: 2 }, { junk: 'abstractions' }, { junk: 'code' },
-  { real: 3 }, { junk: 'copies' },
-  { real: 4 }, { junk: 'code' },
-  { real: 5 }
+  { real: 0 }, // frontend
+  { junk: 'abstraction' }, { junk: 'copies' },
+  { real: 1 }, // API & services
+  { junk: 'wrapper' },
+  { real: 2 }, // databases
+  { real: 3 } // hosting
 ]
 const REALS = STACK.map((s, i) => (s.real !== undefined ? i : -1)).filter((i) => i >= 0)
 const JUNKS = STACK.map((s, i) => (s.junk ? i : -1)).filter((i) => i >= 0)
+
+// Hero intro, in seconds: the app works, someone ships it, it falls apart
+export const INTRO = { cursor: 0.9, click: 2.7, breakFor: 3.6 }
 
 const lerp = (a, b, t) => a + (b - a) * t
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v))
@@ -41,6 +45,7 @@ export default class ArchitectureScene {
     this.pointer = { x: 0, y: 0, tx: 0, ty: 0 }
     this.flip = { night: 2, nightSoft: 0.2, paper: 3, paperSoft: 0.2 }
     this.fade = 1
+    this.life = 1e3 // seconds since the page loaded; drives the hero intro
     this.disposables = []
 
     const r = (this.renderer = new WebGLRenderer({ antialias: false, alpha: false, powerPreference: 'high-performance' }))
@@ -55,11 +60,12 @@ export default class ArchitectureScene {
     // uniforms shared by reference across every material
     this.u = {
       uTime: { value: 0 }, uFocus: { value: 15 }, uAp: { value: 0.5 }, uPx: { value: 1000 },
-      uMaxPt: { value: 120 }, uScanY: { value: 0 }, uScanOn: { value: 0 }, uFault: { value: 0 }
+      uMaxPt: { value: 120 }, uScanY: { value: 0 }, uScanOn: { value: 0 }, uFault: { value: 0 }, uYaw: { value: 0 }
     }
 
     this.buildLayers()
-    this.buildFibers()
+    this.buildWires()
+    this.buildCursor()
     this.buildScan()
     this.buildClones()
     this.buildDust()
@@ -91,18 +97,18 @@ export default class ArchitectureScene {
 
   // ------------------------------------------------------------------ layers
   buildLayers() {
-    const draw = [art.drawApp, art.drawComponents, art.drawApi, art.drawServices, art.drawData, art.drawInfra]
+    const draw = [art.drawApp, art.drawServices, art.drawData, art.drawHosting]
     const kits = {}
     const kit = (key, fn, ashCount) => {
       if (!kits[key]) {
         const a = fn()
-        kits[key] = { elements: a.elements, geo: this.elementGeometry(a.elements), ash: this.ashGeometry(a, ashCount, key), tex: this.texture(a.cards.canvas), ground: this.texture(a.under.canvas), gScale: a.groundScale }
+        kits[key] = { elements: a.elements, geo: this.elementGeometry(a.elements), ash: ashCount ? this.ashGeometry(a, ashCount, key) : null, tex: this.texture(a.cards.canvas), ground: this.texture(a.under.canvas) }
       }
       return kits[key]
     }
-    const junkFns = { copies: art.drawJunkCopies, abstractions: art.drawJunkAbstractions, code: art.drawJunkCode }
+    const junkFns = { copies: art.drawCopies, abstraction: art.drawAbstraction, wrapper: art.drawWrapper }
     const k = this.mobile ? 0.35 : 1
-    const plateGeo = this.plateGeometry(this.mobile ? 4 : 7)
+    const plateGeo = this.plateGeometry(this.mobile ? 8 : 11)
     const brokenApp = this.texture(art.drawApp(true).cards.canvas)
     const rng = mulberry32(99)
 
@@ -110,27 +116,30 @@ export default class ArchitectureScene {
       const isApp = def.real === 0
       const kt = def.junk
         ? kit(def.junk, junkFns[def.junk], Math.round(9000 * k))
-        : kit('r' + def.real, () => draw[def.real](false), Math.round((isApp ? 62000 : 5000) * k))
+        : kit('r' + def.real, () => draw[def.real](false), isApp ? Math.round(62000 * k) : 0)
       const own = {
         uErode: { value: 0 }, uSeed: { value: isApp ? 1 : i * 1.37 + 2 }, uGlow: { value: 1 }, uAlpha: { value: 1 }
       }
       const group = new Group()
       const half = new Vector2(PLATE_W / 2, PLATE_D / 2)
-      const plate = new Mesh(plateGeo, this.material(glsl.PLATE_VERT, glsl.PLATE_FRAG, { ...own, uHalf: { value: half } }))
+      const plate = new Mesh(plateGeo, this.material(glsl.PLATE_VERT, glsl.PLATE_FRAG, { ...own, uHalf: { value: half }, uThick: { value: SLAB } }))
       const elU = {
-        ...own, uArt: { value: kt.tex }, uArtB: { value: isApp ? brokenApp : kt.tex }, uArtG: { value: kt.ground }, uGScale: { value: kt.gScale },
+        ...own, uArt: { value: kt.tex }, uArtB: { value: isApp ? brokenApp : kt.tex }, uArtG: { value: kt.ground },
         uGlitch: { value: 0 }, uBreak: { value: 0 }, uLift: { value: 1 }, uInk: { value: isApp ? 0.82 : 0.72 }
       }
       const els = new Mesh(kt.geo, this.material(glsl.ELEMENT_VERT, glsl.ELEMENT_FRAG, elU))
-      const ashU = { ...own, uWind: { value: new Vector3(1, 0.02, 0.34) }, uAsh: { value: 1 }, uReach: { value: 5 } }
-      const ash = new Points(kt.ash, this.material(glsl.ASH_VERT, glsl.ASH_FRAG, ashU))
-      for (const m of [plate, els, ash]) m.frustumCulled = false
-      group.add(plate, els, ash)
+      const ashU = { ...own, uWind: { value: new Vector3(1, 0.02, 0.34) }, uAsh: { value: 1 }, uReach: { value: 5 }, uSince: { value: 1e3 }, uBreakS: { value: INTRO.breakFor }, uFull: { value: 1 } }
+      // only surfaces that ever break apart carry ash
+      const ash = kt.ash && new Points(kt.ash, this.material(glsl.ASH_VERT, glsl.ASH_FRAG, ashU))
+      for (const m of [plate, els, ash].filter(Boolean)) {
+        m.frustumCulled = false
+        group.add(m)
+      }
       this.scene.add(group)
       return {
-        ...def, i, group, plate, els, ash, own, elU, ashU, elements: kt.elements, y: 0,
+        ...def, i, group, plate, els, ash, own, elU, ashU, y: 0,
         // junk is never quite square with the rest of the stack
-        skew: def.junk ? [(rng() - 0.5) * 1.9, (rng() - 0.5) * 1.5, (rng() - 0.5) * 0.42, rng() > 0.5 ? 1 : -1] : [0, 0, 0, 1]
+        skew: def.junk ? [(rng() - 0.5) * 0.7, 0, (rng() - 0.5) * 0.14, rng() > 0.5 ? 1 : -1] : [0, 0, 0, 1]
       }
     })
     this.realTextures = REALS.map((i) => this.layers[i].elU.uArt.value)
@@ -153,23 +162,26 @@ export default class ArchitectureScene {
   }
 
   elementGeometry(elements) {
-    const rect = [], a = [], b = []
-    // painter's order within a layer: low cards first, each built bottom-up
-    ;[...elements].sort((p, q) => p.lift - p.thick - (q.lift - q.thick) || p.z - q.z).forEach((e) => {
-      const n = e.thick ? clamp(Math.round(e.thick / (this.mobile ? 0.09 : 0.045)), 2, 16) : 0
-      for (let s = n; s >= 0; s--) {
+    const rect = [], a = [], b = [], c = []
+    // painter's order within a layer, each block built bottom-up
+    ;[...elements].sort((p, q) => p.key - q.key).forEach((e) => {
+      const n = e.thick && e.kind < 2 ? clamp(Math.round(e.thick / (this.mobile ? 0.07 : 0.042)), 2, 28) : 0
+      const ring = (k) => k === n || (e.rings && (k === Math.round(n / 3) || k === Math.round((n * 2) / 3)))
+      for (let k = n; k >= 0; k--) {
         rect.push(e.x, e.z, e.w, e.h)
         a.push(e.lift, e.thick, e.seed, e.fault)
-        b.push(e.r, n ? s / n : 0, e.loose, e.ground)
+        b.push(e.r, n && k ? k / n + (ring(k) ? 10 : 0) : 0, e.loose, e.kind)
+        c.push(e.ax, e.az)
       }
     })
-    const base = new PlaneGeometry(1, 1)
+    const base = new PlaneGeometry(1, 1, 10, 1) // segments let names wrap round cylinders
     const g = this.track(new InstancedBufferGeometry())
     g.index = base.index
     g.setAttribute('position', base.attributes.position)
     g.setAttribute('iRect', new InstancedBufferAttribute(new Float32Array(rect), 4))
     g.setAttribute('iA', new InstancedBufferAttribute(new Float32Array(a), 4))
     g.setAttribute('iB', new InstancedBufferAttribute(new Float32Array(b), 4))
+    g.setAttribute('iC', new InstancedBufferAttribute(new Float32Array(c), 2))
     g.instanceCount = rect.length / 4
     return g
   }
@@ -179,14 +191,18 @@ export default class ArchitectureScene {
     const rng = mulberry32(key.length * 977 + count)
     const read = (c) => c.getImageData(0, 0, c.canvas.width, c.canvas.height).data
     const pixels = [read(a.cards), read(a.under)]
-    const els = a.elements.filter((e) => e.w * e.h > 0.02)
+    const els = a.elements.filter((e) => e.kind < 2 && e.w * e.h > 0.02)
     const cum = []
     let total = 0
     els.forEach((e) => cum.push((total += Math.min(e.w * e.h, 9) * (e.lift < 0.05 ? 0.3 : 1))))
     const pos = new Float32Array(count * 3), seed = new Float32Array(count * 4), lum = new Float32Array(count)
     for (let i = 0; i < count; i++) {
       let x, z, lift = 0, l = 0.35
-      if (rng() < 0.12) {
+      if (!els.length && rng() < 0.7) {
+        x = (rng() - 0.5) * PLATE_W
+        z = (rng() - 0.5) * PLATE_D
+        l = 0.3 + rng() * 0.4
+      } else if (!els.length || rng() < 0.12) {
         // plate rim
         const t = rng() * 2 * (PLATE_W + PLATE_D)
         const top = t < 2 * PLATE_W
@@ -199,11 +215,10 @@ export default class ArchitectureScene {
         for (let tries = 0; tries < 14; tries++) {
           x = e.x + (rng() - 0.5) * e.w
           z = e.z + (rng() - 0.5) * e.h
-          const k = e.ground ? a.groundScale : 1
-          const px = clamp(Math.floor((x + PLATE_W / 2) * PX * k), 0, ART_W * k - 1)
-          const py = clamp(Math.floor((z + PLATE_D / 2) * PX * k), 0, ART_H * k - 1)
-          const o = (py * ART_W * k + px) * 4
-          const data = pixels[e.ground]
+          const px = clamp(Math.floor((x + PLATE_W / 2) * PX), 0, ART_W - 1)
+          const py = clamp(Math.floor((z + PLATE_D / 2) * PX), 0, ART_H - 1)
+          const o = (py * ART_W + px) * 4
+          const data = pixels[e.kind]
           l = data[o] / 255 + (data[o + 1] / 255) * 1.6
           if (l > 0.22) break
         }
@@ -221,65 +236,127 @@ export default class ArchitectureScene {
     return g
   }
 
-  // ------------------------------------------------------------------ fibres
-  buildFibers() {
-    const SEG = this.mobile ? 20 : 40
+  // ------------------------------------------------------------------- wires
+  buildWires() {
+    const SEG = this.mobile ? 20 : 36
     const pos = [], idx = []
     for (let i = 0; i <= SEG; i++) {
       pos.push(i / SEG, -1, 0, i / SEG, 1, 0)
       if (i < SEG) idx.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2)
     }
     this.matrices = STACK.map(() => new Matrix4())
-    const shared = { uLM: { value: this.matrices }, uTangle: { value: 0 }, uFlow: { value: 1 }, uAspect: { value: 1 } }
-    this.fiberShared = shared
+    const shared = { uLM: { value: this.matrices }, uLiftK: { value: 1 }, uFlow: { value: 1 }, uAspect: { value: 1 } }
+    this.wireShared = shared
+    const vert = glsl.WIRE_VERT.replace('LAYERS', STACK.length)
     const rng = mulberry32(2024)
-    const vert = glsl.FIBER_VERT.replace('LAYERS', STACK.length)
+    const [WEB, API, DATA, HOST] = REALS
+    const UNDER = -SLAB
 
-    const bundle = (from, to, count, junk) => {
-      const pick = (l) => {
-        const ports = l.elements.filter((e) => e.port)
-        const e = ports[Math.floor(rng() * ports.length)]
-        return { p: [e.x + (rng() - 0.5) * e.w * 0.7, e.lift, e.z + (rng() - 0.5) * e.h * 0.7], fault: e.fault }
-      }
-      const p0 = [], p1 = [], f = []
-      for (let i = 0; i < count; i++) {
-        const a = pick(this.layers[from]), b = pick(this.layers[to])
-        a.p[1] -= 0.1
-        // looms: several strands share an endpoint
-        const strands = 1 + Math.floor(rng() * 3)
-        for (let s = 0; s < strands; s++) {
-          p0.push(a.p[0] + s * 0.05, a.p[1], a.p[2] + s * 0.03)
-          p1.push(b.p[0] + s * 0.05, b.p[1], b.p[2] - s * 0.03)
-          f.push(from, to, rng(), (junk ? rng() < 0.4 : a.fault || b.fault) ? 1 : 0)
-        }
-      }
+    // a run is every wire between the same two layers; k = when it is visible
+    const run = (from, to, wires, k = () => 1, outside = false) => {
+      const p0 = [], p1 = [], f = [], g4 = []
+      wires.forEach(({ a, b, width = 0.0115, bx = 0, bz = 0, kind = 0, ends = 1 }) => {
+        p0.push(...a)
+        p1.push(...b)
+        f.push(from, to, rng(), width)
+        g4.push(bx, bz, kind, ends)
+      })
       const g = this.track(new InstancedBufferGeometry())
       g.setAttribute('position', new BufferAttribute(new Float32Array(pos), 3))
       g.setIndex(idx)
       g.setAttribute('iP0', new InstancedBufferAttribute(new Float32Array(p0), 3))
       g.setAttribute('iP1', new InstancedBufferAttribute(new Float32Array(p1), 3))
       g.setAttribute('iF', new InstancedBufferAttribute(new Float32Array(f), 4))
-      g.instanceCount = f.length / 4
+      g.setAttribute('iG', new InstancedBufferAttribute(new Float32Array(g4), 4))
+      g.instanceCount = wires.length
       const own = { uAlpha: { value: 1 }, uGlow: { value: 1 } }
-      const mesh = new Mesh(g, this.material(vert, glsl.FIBER_FRAG, { ...shared, ...own }))
+      const mesh = new Mesh(g, this.material(vert, glsl.WIRE_FRAG, { ...shared, ...own }))
       mesh.frustumCulled = false
       this.scene.add(mesh)
-      return { mesh, own, from, to, junk }
+      return { mesh, own, from, to, k, outside }
     }
+    const S = this.mobile ? 2 : 3
+    const strands = (n, fn) => Array.from({ length: n }, (_, i) => fn(i - (n - 1) / 2))
+    const layer = (junk) => STACK.findIndex((l) => l.junk === junk)
+    const ABS = layer('abstraction'), COPY = layer('copies'), WRAP = layer('wrapper')
+    const here = (i) => this.layers[i].presence
 
-    const k = this.mobile ? 0.5 : 1
-    this.fibers = []
-    for (let i = 0; i < REALS.length - 1; i++) this.fibers.push(bundle(REALS[i], REALS[i + 1], Math.round(64 * k), false))
-    JUNKS.forEach((j) => {
-      this.fibers.push(bundle(j - 1, j, Math.round(20 * k), true))
-      this.fibers.push(bundle(j, Math.min(STACK.length - 1, j + 2), Math.round(14 * k), true))
+    // Every UI area calls the service it needs. Calls to the same service land
+    // side by side on the gateway, so the looms stay readable.
+    const slots = COLUMNS.map(() => 0)
+    const perService = COLUMNS.map((_, i) => CALLS.filter((c) => c.service === i).length)
+    const calls = CALLS.flatMap(({ ui: [x, z], service, fault }) => {
+      const slot = slots[service]++ - (perService[service] - 1) / 2
+      return strands(S, (i) => ({
+        ui: [x + i * 0.07, z + i * 0.05], gate: [COLUMNS[service] + slot * 0.42 + i * 0.07, 2.2], kind: fault ? 2 : 0
+      }))
     })
+    const mid = (c, t) => [lerp(c.ui[0], c.gate[0], t), lerp(c.ui[1], c.gate[1], t)]
+    const v = ([x, z], y) => [x, y, z]
+    const hop = (from, to, y) => calls.map((c) => ({ a: v(from(c), UNDER), b: v(to(c), y), kind: c.kind }))
+    const ui = (c) => c.ui, gate = (c) => c.gate, viaA = (c) => mid(c, 0.45), viaC = (c) => [mid(c, 0.85)[0], 1.7]
+    const columns = (n, fn) => COLUMNS.flatMap((x, k) => strands(n, (i) => fn(x + i * 0.11, k)))
+    const bloat = () => Math.min(here(ABS), here(COPY))
+
+    this.wires = [
+      // browser -> gateway, one loom per UI area
+      run(WEB, API, hop(ui, gate, 0.46), () => 1 - bloat()),
+      // the same calls once they have to pass through every surplus layer
+      run(WEB, ABS, hop(ui, viaA, 0), bloat),
+      run(ABS, COPY, hop(viaA, viaC, 0.52), bloat),
+      run(COPY, API, hop(viaC, gate, 0.46), bloat),
+      // gateway -> the service that owns the route
+      run(API, API, columns(S + 2, (x) => ({ a: [x, 0.03, 1.62], b: [x, 0.03, 0.38], ends: 0 }))),
+      // services that depend on each other
+      run(API, API, [[2, 1], [2, 3], [0, 1]].flatMap(([p, q]) => strands(S, (i) => ({
+        a: [COLUMNS[p] + (q > p ? 0.5 : -0.5), 1.05, -0.9 + i * 0.12], b: [COLUMNS[q] + (q > p ? -0.5 : 0.5), 1.05, -0.9 + i * 0.12], bx: 0.75, ends: 2
+      }))), () => 1, 'over'),
+      // each service -> the one database it owns
+      run(API, DATA, columns(S + 1, (x) => ({ a: [x, UNDER, 0.6], b: [x, 0.98, 1.5] })), () => 1 - here(WRAP)),
+      run(API, WRAP, columns(S + 1, (x) => ({ a: [x, UNDER, 0.6], b: [x, 0, 1.1] })), () => here(WRAP)),
+      run(WRAP, DATA, columns(S + 1, (x) => ({ a: [x, UNDER, 1.1], b: [x, 0.98, 1.5] })), () => here(WRAP)),
+      // databases -> the machines they run on
+      run(DATA, HOST, columns(S, (x) => ({ a: [x, UNDER, 1.5], b: [x, 1.15, 1.5] }))),
+      // the shortcuts nobody reviewed: the browser reading databases directly
+      run(WEB, DATA, [
+        ...strands(S, (i) => ({ a: [5, -SLAB / 2, 1.6 + i * 0.2], b: [5, -SLAB / 2, 1.6 + i * 0.2], bx: 2.1 + i * 0.12, kind: 1, width: 0.015, ends: 0 })),
+        ...strands(S, (i) => ({ a: [-5, -SLAB / 2, 2.8 + i * 0.14], b: [-5, -SLAB / 2, 2.8 + i * 0.14], bx: -1.5 + i * 0.12, kind: 1, width: 0.015, ends: 0 }))
+      ], (s) => s.rogue, 'outside'),
+      run(DATA, DATA, strands(S, (i) => i * 0.12).flatMap((o) => [
+        { a: [5, 0.03, 2.75 + o], b: [COLUMNS[2] + 0.2 + o, 0.03, 2.4], kind: 1, width: 0.015, ends: 0 },
+        { a: [-5, 0.03, 2.8 + o], b: [COLUMNS[1] - 0.2 + o, 0.03, 2.4], kind: 1, width: 0.015, ends: 0 }
+      ]), (s) => s.rogue)
+    ]
+  }
+
+  // ----------------------------------------------------------- "Ship it" click
+  buildCursor() {
+    const canvas = document.createElement('canvas')
+    canvas.width = canvas.height = 256
+    const c = canvas.getContext('2d')
+    c.fillStyle = '#000'
+    c.fillRect(0, 0, 256, 256)
+    c.globalCompositeOperation = 'lighter'
+    c.lineJoin = 'round'
+    c.beginPath()
+    ;[[31, 31], [31, 196], [73, 158], [100, 220], [130, 207], [103, 147], [158, 143]].forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y)))
+    c.closePath()
+    c.fillStyle = '#f00'
+    c.fill()
+    c.fillStyle = c.strokeStyle = '#00f'
+    c.lineWidth = 20
+    c.fill()
+    c.stroke()
+    this.cursorU = { uArt: { value: this.texture(canvas) }, uPos: { value: new Vector2() }, uShow: { value: 0 }, uRing: { value: 0 } }
+    this.cursor = new Mesh(this.track(new PlaneGeometry(1, 1)), this.material(glsl.CURSOR_VERT, glsl.CURSOR_FRAG, this.cursorU))
+    this.cursor.frustumCulled = false
+    this.layers[0].group.add(this.cursor)
   }
 
   // -------------------------------------------------------------- audit plane
   buildScan() {
     const mat = this.material(glsl.PLATE_VERT, glsl.SCAN_FRAG, {
-      uHalf: { value: new Vector2(6.2, 4.3) }, uAlpha: { value: 0 }, uErode: { value: 0 }, uSeed: { value: 0 }, uGlow: { value: 1 }
+      uHalf: { value: new Vector2(6.2, 4.3) }, uAlpha: { value: 0 }, uErode: { value: 0 }, uSeed: { value: 0 }, uGlow: { value: 1 }, uThick: { value: 0 }
     })
     this.scan = new Mesh(this.plateGeometry(1), mat)
     this.scan.frustumCulled = false
@@ -391,7 +468,7 @@ export default class ArchitectureScene {
     this.down.forEach((t, i) => t.setSize(Math.max(2, W >> (i + 1)), Math.max(2, H >> (i + 1))))
     this.up.forEach((t, i) => t.setSize(this.down[i].width, this.down[i].height))
     this.camera.aspect = w / h
-    this.fiberShared.uAspect.value = w / h
+    this.wireShared.uAspect.value = w / h
     this.finalMat.uniforms.uRes.value.set(W, H)
     this.u.uMaxPt.value = 130 * pr
     this.H = H
@@ -405,7 +482,7 @@ export default class ArchitectureScene {
     let j = 0
     for (const l of this.layers) {
       l.presence = l.junk ? junkPresence(p, j++, n) : 1
-      const w = l.junk ? 0.72 * l.presence : 1
+      const w = l.junk ? 0.55 * l.presence : 1
       if (l.i) y -= s.gap * (prev + w) * 0.5
       l.y = y
       prev = w
@@ -418,7 +495,7 @@ export default class ArchitectureScene {
       const [kx, kz, kr, side] = l.skew
       const out = l.junk ? 1 - l.presence : 0
       const cutting = p > 2.2 ? 1 : 0
-      l.group.position.set(kx + out * out * side * 7 * cutting, l.y + Math.sin(t * 0.5 + l.i * 1.9) * 0.05, kz)
+      l.group.position.set(kx + out * out * side * 7 * cutting, l.y + Math.sin(t * 0.5 + l.i * 1.9) * 0.03, kz)
       l.group.rotation.y = kr + Math.sin(t * 0.21 + l.i) * 0.012
       l.group.updateMatrixWorld(true)
       this.matrices[l.i].copy(l.group.matrixWorld)
@@ -427,6 +504,12 @@ export default class ArchitectureScene {
 
   update(p, t) {
     const s = blendChapters(p, this.state)
+    // hero intro: healthy first, then the break runs its course
+    const since = this.life - INTRO.click - 0.15
+    const x = clamp(since / INTRO.breakFor, 0, 1)
+    const broke = Math.max(1 - Math.pow(1 - x, 2.2), smooth(0.05, 0.8, p))
+    const full = s.erode
+    for (const k of ['erode', 'glitch', 'loose', 'fault']) s[k] *= broke
     const u = this.u
     const portrait = this.w / this.h < 0.9
     u.uTime.value = t
@@ -434,17 +517,17 @@ export default class ArchitectureScene {
     const H = this.top - this.bottom
 
     // rack focus: dwell on a tier, then pull to the next
-    const tour = [0, 1, 2, 3, 4, 5, 4, 3, 2, 1]
-    const step = t / 2.6
-    const tier = lerp(tour[Math.floor(step) % 10], tour[(Math.floor(step) + 1) % 10], smooth(0.62, 1, step % 1))
-    const focusY = lerp(this.bottom + H * s.focus, this.top - (H * tier) / 5, s.spot)
+    const tour = [0, 1, 2, 3, 2, 1]
+    const step = t / 3
+    const tier = lerp(tour[Math.floor(step) % 6], tour[(Math.floor(step) + 1) % 6], smooth(0.62, 1, step % 1))
+    const focusY = lerp(this.bottom + H * s.focus, this.top - (H * tier) / 3, s.spot)
 
     // audit plane: down through the stack, hold, repeat
     const cyc = (t / 8.5) % 1
     const scanY = lerp(this.top + 1.0, this.bottom - 0.7, smooth(0.04, 0.8, cyc))
     const scanEnv = smooth(0, 0.05, cyc) * (1 - smooth(0.84, 0.94, cyc))
     u.uScanY.value = lerp(this.top + 6, scanY, s.scan)
-    u.uScanOn.value = smooth(0.35, 0.9, s.scan) * lerp(0, 1, cyc < 0.9 ? 1 : 1 - smooth(0.9, 1, cyc))
+    u.uScanOn.value = smooth(0.35, 0.9, s.scan) * (1 - smooth(0.9, 1, cyc))
     u.uFault.value = s.fault * (1 - s.scan * smooth(0.8, 0.9, cyc) * (1 - smooth(0.985, 1, cyc)))
 
     // camera
@@ -453,6 +536,7 @@ export default class ArchitectureScene {
     this.pointer.y += (this.pointer.ty - this.pointer.y) * 0.045
     const az = s.az + Math.sin(t * 0.17) * 0.05 + this.pointer.x * 0.07
     const el = s.el + Math.sin(t * 0.13 + 1) * 0.018 - this.pointer.y * 0.04
+    u.uYaw.value = az
     const aspect = this.w / this.h
     const dist = s.dist * (portrait ? 1.72 : Math.max(1, 1.5 / aspect))
     const lookY = this.bottom + H * s.look
@@ -473,55 +557,65 @@ export default class ArchitectureScene {
     u.uAp.value = s.ap
     u.uPx.value = this.H / (2 * Math.tan((cam.fov * Math.PI) / 360))
 
-    // layers
+    // layers. Blocks flatten when the tiers close up so nothing pokes through.
+    const room = clamp(s.gap - SLAB, 0.12, 1)
     this.layers.forEach((l) => {
-      const real = l.real
-      const lit = real === undefined ? 1 : lerp(1, lerp(0.3, 1.9, Math.exp(-Math.pow((real - tier) / 0.55, 2))), s.spot)
-      l.own.uGlow.value = lit * (l.junk ? 0.62 : 1) * lerp(1, 1.7, s.clones)
-      l.own.uAlpha.value = real === undefined ? 1 : lerp(1, lerp(0.42, 1, Math.exp(-Math.pow((real - tier) / 0.6, 2))), s.spot)
+      const lit = l.junk ? 0.8 : lerp(1, lerp(0.34, 1.35, Math.exp(-Math.pow((l.real - tier) / 0.55, 2))), s.spot)
+      l.own.uGlow.value = lit * lerp(1, 1.5, s.clones)
+      l.elU.uLift.value = l.real === 0 ? s.lift : room
       if (l.junk) {
         l.own.uErode.value = (1 - l.presence) * 1.08
         l.group.visible = l.presence > 0.004
         l.ashU.uAsh.value = s.ash
         l.ashU.uReach.value = 4.2
         l.ashU.uWind.value.set(l.skew[3], 0.5, 0.25)
-        l.elU.uBreak.value = 0.2 + (1 - l.presence) * 0.5
-      } else {
-        const breathe = 0.035 * Math.sin(t * 0.55) + 0.02 * Math.sin(t * 1.31)
-        const e = real === 0 ? s.erode : s.erode * 0.42
-        l.own.uErode.value = e > 0.02 ? e + breathe * Math.min(1, e * 5) : 0
+        l.elU.uBreak.value = 0
+      } else if (l.real === 0) {
+        const breathe = 0.02 * Math.sin(t * 0.55) + 0.01 * Math.sin(t * 1.31)
+        l.own.uErode.value = s.erode > 0.004 ? s.erode + breathe * Math.min(1, s.erode * 5) : 0
         l.ashU.uAsh.value = s.ash
-        l.elU.uBreak.value = real === 0 ? s.loose : s.loose * 0.35
-        l.elU.uGlitch.value = real === 0 ? s.glitch : 0
+        l.ashU.uSince.value = p > 0.5 ? 1e3 : since
+        l.ashU.uFull.value = full
+        l.elU.uBreak.value = s.loose
+        l.elU.uGlitch.value = s.glitch
       }
-      l.elU.uLift.value = s.lift
-      l.ash.visible = l.group.visible && l.own.uErode.value > 0.02
-      l.plate.renderOrder = l.group.visible ? 0 : 0
+      if (l.ash) l.ash.visible = l.group.visible && l.own.uErode.value > 0.004
     })
+
+    // the cursor glides in, clicks "Ship it", and leaves
+    const { cursor, click } = INTRO
+    const glide = smooth(cursor, click - 0.25, this.life)
+    const show = smooth(cursor, cursor + 0.3, this.life) * (1 - smooth(click + 0.5, click + 0.9, this.life)) * (1 - smooth(0.05, 0.3, p))
+    this.cursor.visible = show > 0.001
+    this.cursorU.uShow.value = show
+    this.cursorU.uRing.value = clamp((this.life - click) / 0.7, 0, 1)
+    this.cursorU.uPos.value.set(lerp(SHIP.x - 5.2, SHIP.x + 0.15, glide), lerp(SHIP.z + 4.2, SHIP.z + 0.1, glide * glide * 0.4 + glide * 0.6))
 
     // painter's order, bottom to top (the camera never drops below the stack)
     const items = this.layers.map((l) => ({ y: l.group.position.y, l }))
     if (s.scan > 0.01) items.push({ y: u.uScanY.value, scan: true })
+    const top = items.length * 10
     items.sort((a, b) => a.y - b.y).forEach((it, i) => {
       if (it.scan) this.scan.renderOrder = i * 10
       else {
         it.l.order = i * 10
         it.l.plate.renderOrder = i * 10
         it.l.els.renderOrder = i * 10 + 1
-        it.l.ash.renderOrder = i * 10 + 6
+        if (it.l.ash) it.l.ash.renderOrder = i * 10 + 6
       }
     })
-    const near = (real) => (real === undefined ? 0 : Math.exp(-Math.pow((real - tier) / 0.5, 2)))
-    this.fibers.forEach((f) => {
-      const a = this.layers[f.from], b = this.layers[f.to]
-      const vis = Math.min(a.presence, b.presence)
-      f.mesh.visible = vis > 0.01
-      f.mesh.renderOrder = b.order + 4
-      f.own.uAlpha.value = vis * (f.junk ? 0.8 : 1) * lerp(1, 0.16 + 0.84 * Math.max(near(a.real), near(b.real)), s.spot)
-      f.own.uGlow.value = Math.max(a.own.uGlow.value, b.own.uGlow.value) * 0.95
+    this.cursor.renderOrder = top
+    this.wires.forEach((w) => {
+      const a = this.layers[w.from], b = this.layers[w.to]
+      const on = s.wires * w.k(s)
+      w.mesh.visible = on > 0.01
+      // swinging round the outside, arcing over blocks, on the slab, or dropping between tiers
+      w.mesh.renderOrder = w.outside === 'outside' ? a.order - 1 : w.outside === 'over' ? a.order + 3 : w.from === w.to ? a.order + 0.5 : b.order + 4
+      w.own.uAlpha.value = on
+      w.own.uGlow.value = Math.max(a.own.uGlow.value, b.own.uGlow.value)
     })
-    this.fiberShared.uTangle.value = s.tangle
-    this.fiberShared.uFlow.value = s.flow
+    this.wireShared.uLiftK.value = room
+    this.wireShared.uFlow.value = s.flow
 
     this.scan.visible = s.scan > 0.01
     this.scan.position.y = u.uScanY.value

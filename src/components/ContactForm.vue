@@ -55,7 +55,7 @@ export default {
 
 <template>
   <section class="contact-section">
-    <div class="container">
+    <div id="contact" class="container" tabindex="-1">
       <h3>Get in touch</h3>
 
       <form @submit.prevent="handleSubmit" class="contact-form">

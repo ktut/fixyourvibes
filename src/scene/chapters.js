@@ -9,26 +9,27 @@
 //  erode      how much of the UI has burned away    ash   particle density
 //  glitch     UI flipping to its production-error twin
 //  loose      cards tearing off               fault  red bugs visible
-//  tangle     spaghetti in the wiring         flow   request traffic
+//  wires      connections between tiers    flow   request traffic
+//  rogue      red shortcuts: the browser bypassing the API
 //  spot       rack-focus tour through the tiers      scan  audit plane
 //  clones     scaled-out copies               dust   ambient bokeh
 export const CHAPTERS = [
-  // hero: the demo looks great. It is already coming apart.
-  { az: -0.3, el: 0.74, dist: 19.5, look: 1, sx: -0.06, sy: -0.52, focus: 1, ap: 0.2, gap: 0.6, lift: 1, erode: 0.4, ash: 0.75, glitch: 0.3, loose: 0.6, fault: 0.5, tangle: 0.1, flow: 0.8, spot: 0, scan: 0, clones: 0, dust: 0.12 },
-  // the reality: orbit past the interface, open up what's underneath
-  { az: 0.42, el: 0.36, dist: 25, look: 1, sx: 0, sy: -0.42, focus: 0.8, ap: 0.4, gap: 1.35, lift: 1, erode: 0.3, ash: 0.8, glitch: 0.4, loose: 0.3, fault: 0.6, tangle: 0.3, flow: 1.1, spot: 0, scan: 0, clones: 0, dust: 0.8 },
-  // the problem: abstraction layers multiply past the frame, wiring knots, bugs surface
-  { az: 0.6, el: 0.52, dist: 31, look: 0.56, sx: -0.4, sy: 0, focus: 0.62, ap: 0.42, gap: 1.6, lift: 1.15, erode: 0.16, ash: 0.9, glitch: 0.8, loose: 0.35, fault: 1, tangle: 0.8, flow: 1.4, spot: 0, scan: 0, clones: 0, dust: 0.7 },
-  // the solution: surplus layers slide out and burn off
-  { az: -0.52, el: 0.4, dist: 30, look: 0.5, sx: 0.38, sy: 0, focus: 0.6, ap: 0.38, gap: 1.3, lift: 1, erode: 0, ash: 1, glitch: 0, loose: 0, fault: 0.45, tangle: 0.12, flow: 1.1, spot: 0, scan: 0, clones: 0, dust: 0.6 },
-  // the team: rack focus, front-end to infrastructure
-  { az: 0.46, el: 0.56, dist: 26, look: 0.5, sx: -0.4, sy: 0, focus: 0.5, ap: 0.95, gap: 2.0, lift: 1.3, erode: 0, ash: 0, glitch: 0, loose: 0, fault: 0, tangle: 0, flow: 1.1, spot: 1, scan: 0, clones: 0, dust: 0.8 },
-  // the approach: the audit plane traces every tier
-  { az: -0.62, el: 0.4, dist: 29, look: 0.5, sx: 0.38, sy: 0, focus: 0.55, ap: 0.36, gap: 1.6, lift: 1.1, erode: 0, ash: 0, glitch: 0, loose: 0, fault: 1, tangle: 0, flow: 0.7, spot: 0, scan: 1, clones: 0, dust: 0.6 },
+  // hero: the demo works. Then it ships. (See INTRO in ArchitectureScene.js)
+  { az: -0.3, el: 0.74, dist: 19.5, look: 1, sx: -0.06, sy: -0.52, focus: 1, ap: 0.14, gap: 0.62, lift: 1, erode: 0.42, ash: 0.75, glitch: 0.25, loose: 0.55, fault: 0.5, wires: 0, rogue: 0, flow: 0.8, spot: 0, scan: 0, clones: 0, dust: 0.08 },
+  // the reality: orbit past the interface to the system underneath it
+  { az: 0.42, el: 0.42, dist: 25, look: 1, sx: 0, sy: -0.4, focus: 0.85, ap: 0.24, gap: 2.4, lift: 1, erode: 0.3, ash: 0.8, glitch: 0.4, loose: 0.3, fault: 0.6, wires: 1, rogue: 0, flow: 1, spot: 0, scan: 0, clones: 0, dust: 0.45 },
+  // the problem: layers nobody needs, duplicated services, a browser wired to the database
+  { az: 0.46, el: 0.42, dist: 30.5, look: 0.5, sx: -0.41, sy: 0, focus: 0.6, ap: 0.16, gap: 2.25, lift: 1, erode: 0.24, ash: 0.8, glitch: 0.6, loose: 0.2, fault: 1, wires: 1, rogue: 1, flow: 1, spot: 0, scan: 0, clones: 0, dust: 0.4 },
+  // the solution: the surplus slides out and burns off
+  { az: -0.5, el: 0.44, dist: 27, look: 0.5, sx: 0.4, sy: 0, focus: 0.6, ap: 0.18, gap: 2.15, lift: 1, erode: 0, ash: 1, glitch: 0, loose: 0, fault: 0.4, wires: 1, rogue: 0, flow: 1, spot: 0, scan: 0, clones: 0, dust: 0.4 },
+  // the team: rack focus, frontend to hosting
+  { az: 0.46, el: 0.46, dist: 26.5, look: 0.5, sx: -0.42, sy: 0, focus: 0.5, ap: 0.5, gap: 2.75, lift: 1.1, erode: 0, ash: 0, glitch: 0, loose: 0, fault: 0, wires: 1, rogue: 0, flow: 1, spot: 1, scan: 0, clones: 0, dust: 0.5 },
+  // the approach: the audit plane traces every tier and clears what it finds
+  { az: -0.5, el: 0.44, dist: 27, look: 0.5, sx: 0.4, sy: 0, focus: 0.55, ap: 0.16, gap: 2.75, lift: 1, erode: 0, ash: 0, glitch: 0, loose: 0, fault: 1, wires: 1, rogue: 1, flow: 1, spot: 0, scan: 1, clones: 0, dust: 0.4 },
   // why it matters: the engine scales out
-  { az: 0.5, el: 0.36, dist: 52, look: 0.5, sx: -0.3, sy: -0.08, focus: 0.6, ap: 0.42, gap: 1.0, lift: 1, erode: 0, ash: 0, glitch: 0, loose: 0, fault: 0, tangle: 0, flow: 1.8, spot: 0, scan: 0, clones: 1, dust: 0.5 },
+  { az: 0.5, el: 0.4, dist: 50, look: 0.5, sx: -0.3, sy: -0.08, focus: 0.6, ap: 0.4, gap: 1.5, lift: 1, erode: 0, ash: 0, glitch: 0, loose: 0, fault: 0, wires: 1, rogue: 0, flow: 1.4, spot: 0, scan: 0, clones: 1, dust: 0.4 },
   // contact: whole again, back in daylight
-  { az: 0.24, el: 0.82, dist: 17, look: 0.9, sx: 0, sy: -0.04, focus: 1, ap: 0.3, gap: 0.5, lift: 0.9, erode: 0, ash: 0, glitch: 0, loose: 0, fault: 0, tangle: 0, flow: 0.8, spot: 0, scan: 0, clones: 0, dust: 0.08 }
+  { az: 0.24, el: 0.82, dist: 17, look: 0.9, sx: 0, sy: -0.04, focus: 1, ap: 0.2, gap: 0.62, lift: 0.9, erode: 0, ash: 0, glitch: 0, loose: 0, fault: 0, wires: 0, rogue: 0, flow: 0.8, spot: 0, scan: 0, clones: 0, dust: 0.05 }
 ]
 
 const KEYS = Object.keys(CHAPTERS[0])

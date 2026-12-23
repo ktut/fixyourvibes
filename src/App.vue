@@ -1,6 +1,7 @@
 <script>
 import ContactForm from './components/ContactForm.vue'
 import Footer from './components/Footer.vue'
+import LogoBot from './components/LogoBot.vue'
 import SceneBackground from './components/SceneBackground.vue'
 
 export default {
@@ -8,6 +9,7 @@ export default {
   components: {
     ContactForm,
     Footer,
+    LogoBot,
     SceneBackground
   },
   data() {
@@ -67,7 +69,7 @@ export default {
     },
     handleScroll() {
       // The logo sits on dark between the two points where the page flips tone
-      const logo = this.$refs.logo
+      const logo = this.$refs.logo?.$el
       if (!logo) return
       const middle = (el) => {
         const rect = el.getBoundingClientRect()
@@ -77,12 +79,6 @@ export default {
       this.logoInverted =
         y > middle(document.querySelector('[data-flip="night"]')) &&
         y < middle(document.querySelector('[data-flip="paper"]'))
-    },
-    scrollToTop() {
-      window.scrollTo({
-        top: 0,
-        behavior: 'smooth'
-      })
     }
   }
 }
@@ -91,14 +87,7 @@ export default {
 <template>
   <div class="app" :class="{ 'scene-on': sceneOn }">
     <SceneBackground @ready="sceneOn = $event" />
-    <img
-      ref="logo"
-      src="/assets/wrench-logo.png"
-      alt="Fix Your Vibes Logo"
-      class="logo"
-      :class="{ 'logo-inverted': logoInverted }"
-      @click="scrollToTop"
-    />
+    <LogoBot ref="logo" class="logo" :class="{ 'logo-inverted': logoInverted }" />
     <main class="hero" data-chapter="0">
       <h1>Your bull<span class="glitch"><span
           v-for="item in glitchText"
@@ -200,14 +189,10 @@ export default {
   height: 60px;
   cursor: pointer;
   z-index: 1000;
-  transition: filter 0.3s ease, transform 0.2s ease;
-
-  &:hover {
-    transform: scale(1.1);
-  }
+  transition: color 0.3s ease;
 
   &.logo-inverted {
-    filter: invert(1);
+    color: #fff;
   }
 
   @media (max-width: 768px) {
