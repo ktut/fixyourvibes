@@ -13,6 +13,8 @@ npm install
    - `RESEND_API_KEY` - a key with sending access only
    - `CONTACT_TO` - where enquiries go; separate several addresses with commas
 
+   - `RESEND_WEBHOOK_SECRET` - signing secret of the Resend webhook for `email.received`, which points at `/api/inbound` (`netlify/functions/inbound.mjs`) and emails `CONTACT_TO` when mail reaches hello@fixyourvibes.com
+
    If the function isn't set up or fails, the form falls back to Formspree (`VITE_FORMSPREE_ENDPOINT`, see `.env.example`).
 
 3. Start the development server:
