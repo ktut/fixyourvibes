@@ -33,13 +33,14 @@ const BLANKS = {
     options: ['in the next few weeks', 'today, because it’s down', 'this week', 'in the next few months', 'whenever suits you']
   }
 }
-const defaults = () => Object.fromEntries(Object.entries(BLANKS).map(([k, b]) => [k, b.options[0]]))
+const defaults = (preset) => ({ ...Object.fromEntries(Object.entries(BLANKS).map(([k, b]) => [k, b.options[0]])), ...preset })
 
 export default {
   name: 'ContactForm',
+  props: { preset: { type: Object, default: () => ({}) } }, // starting answers
   data() {
     return {
-      answers: defaults(),
+      answers: defaults(this.preset),
       chosen: {}, // set by hand
       guessed: {}, // filled in from the visitor's own words
       name: '',
@@ -74,7 +75,7 @@ export default {
         const found = categorize(text)
         for (const k of Object.keys(BLANKS)) {
           if (this.chosen[k]) continue
-          this.answers[k] = found[k] ?? BLANKS[k].options[0]
+          this.answers[k] = found[k] ?? this.preset[k] ?? BLANKS[k].options[0]
           this.guessed[k] = k in found
         }
       }, 250)
@@ -105,6 +106,7 @@ export default {
           body: JSON.stringify({
             name: this.name,
             email: this.email,
+            Page: window.location.pathname,
             message: [this.note.trim(), this.sentence].filter(Boolean).join('\n\n'),
             ...Object.fromEntries(Object.entries(BLANKS).map(([k, b]) => [b.label, a[k]])),
             'Chosen by hand': labels((k) => this.chosen[k]),
@@ -136,7 +138,7 @@ export default {
     <div id="contact" class="container" tabindex="-1" data-text>
       <div v-if="submitStatus === 'success'" ref="thanks" class="thanks" tabindex="-1" role="status">
         <h3>Got it, {{ name }}.</h3>
-        <p>We’ll read this and reply to {{ email }}.</p>
+        <p>We’ll read this and reply to {{ email }} within 2–3 business days.</p>
       </div>
 
       <form v-else @submit.prevent="handleSubmit">
@@ -182,6 +184,8 @@ export default {
           {{ isSubmitting ? 'Sending…' : 'Send it over' }}
         </button>
 
+        <p class="promise">We reply within 2–3 business days, and we’re happy to sign an NDA first.</p>
+
         <p v-if="submitStatus === 'error'" class="error" role="alert">
           That didn’t send. Your answers are still here, so please try again.
         </p>
@@ -217,7 +221,7 @@ $accent: #c8320f;
   color: $ink;
 
   @media (min-width: 900px) and (min-aspect-ratio: 9/10) {
-    max-width: min(66rem, 80vw);
+    max-width: min(66rem, 76vw);
     margin-left: clamp(6.5rem, 9vw, 13rem);
   }
 
@@ -423,6 +427,11 @@ $accent: #c8320f;
   @media (max-width: 599px) {
     width: 100%;
   }
+}
+
+.promise {
+  margin-top: 1rem;
+  color: #5c5c5c;
 }
 
 .error {

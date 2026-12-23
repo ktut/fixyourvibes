@@ -9,7 +9,8 @@ export default defineConfig({
       // the build fills this slot per page, in scripts/prerender.mjs
       name: 'dev-page-head',
       apply: 'serve',
-      transformIndexHtml: (html) => html.replace('<!--page-head-->', () => head(pages[0]))
+      transformIndexHtml: (html, { originalUrl = '/' }) =>
+        html.replace('<!--page-head-->', () => head(pages.find((p) => p.path === originalUrl.split('?')[0]) ?? pages[0]))
     }
   ]
 })

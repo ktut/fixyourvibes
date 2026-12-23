@@ -1,3 +1,5 @@
+import { services } from './services.js'
+
 // One entry per URL. The build turns each into its own HTML file and lists it
 // in sitemap.xml; the dev server uses the first one.
 export const SITE = 'https://fixyourvibes.com'
@@ -9,7 +11,13 @@ const organization = {
   '@id': `${SITE}/#organization`,
   name: 'Fix Your Vibes',
   url: `${SITE}/`,
-  logo: `${SITE}/assets/wrench-logo.png`
+  logo: `${SITE}/assets/wrench-logo.png`,
+  description: 'A collective that repairs and secures AI-built apps.',
+  founder: { '@type': 'Person', name: 'Ramzi Dreessen', url: 'https://rkdvis.com/' },
+  location: [
+    { '@type': 'Place', name: 'Chicago, Illinois' },
+    { '@type': 'Place', name: 'Nashville, Tennessee' }
+  ]
 }
 
 export const pages = [
@@ -37,7 +45,23 @@ export const pages = [
         audience: { '@type': 'BusinessAudience', audienceType: 'Mid-sized businesses' }
       }
     ]
-  }
+  },
+  ...services.map(({ path, title, description, name, nav }) => ({
+    path,
+    title,
+    description,
+    schema: [
+      organization,
+      { '@type': 'Service', name, description, url: SITE + path, provider: { '@id': organization['@id'] } },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE}/` },
+          { '@type': 'ListItem', position: 2, name: nav, item: SITE + path }
+        ]
+      }
+    ]
+  }))
 ]
 
 const escape = (s) =>

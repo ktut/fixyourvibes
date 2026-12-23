@@ -1,16 +1,16 @@
 <script>
 import ContactForm from './components/ContactForm.vue'
 import Footer from './components/Footer.vue'
-import LogoBot from './components/LogoBot.vue'
 import SceneBackground from './components/SceneBackground.vue'
+import SiteHeader from './components/SiteHeader.vue'
 
 export default {
   name: 'App',
   components: {
     ContactForm,
     Footer,
-    LogoBot,
-    SceneBackground
+    SceneBackground,
+    SiteHeader
   },
   data() {
     return {
@@ -21,21 +21,16 @@ export default {
       ],
       animationInterval: null,
       glitchIndex: 0, // Track which position shows special character
-      logoHidden: false, // copy is passing underneath
-      logoInverted: false, // Track if logo should be inverted
       sceneOn: false // 3D backdrop is running; until then CSS paints the background
     }
   },
   mounted() {
     this.startAnimation()
-    window.addEventListener('scroll', this.handleScroll)
-    this.handleScroll() // Check initial state
   },
   beforeUnmount() {
     if (this.animationInterval) {
       clearInterval(this.animationInterval)
     }
-    window.removeEventListener('scroll', this.handleScroll)
   },
   methods: {
     startAnimation() {
@@ -67,24 +62,6 @@ export default {
         // Move to next position
         this.glitchIndex = (this.glitchIndex + 1) % 3
       }, 3000)
-    },
-    handleScroll() {
-      // The logo sits on dark between the two points where the page flips tone
-      const logo = this.$refs.logo?.$el
-      if (!logo) return
-      const middle = (el) => {
-        const rect = el.getBoundingClientRect()
-        return rect.top + rect.height / 2
-      }
-      const box = logo.getBoundingClientRect()
-      this.logoHidden = [...document.querySelectorAll('[data-text]')].some((el) => {
-        const r = el.getBoundingClientRect()
-        return r.top < box.bottom + 8 && r.bottom > box.top - 8 && r.left < box.right && r.right > box.left
-      })
-      const y = middle(logo)
-      this.logoInverted =
-        y > middle(document.querySelector('[data-flip="night"]')) &&
-        y < middle(document.querySelector('[data-flip="paper"]'))
     }
   }
 }
@@ -93,7 +70,7 @@ export default {
 <template>
   <div class="app" :class="{ 'scene-on': sceneOn }">
     <SceneBackground @ready="sceneOn = $event" />
-    <LogoBot ref="logo" class="logo" :class="{ 'logo-inverted': logoInverted, 'logo-hidden': logoHidden }" />
+    <SiteHeader />
     <main class="hero" data-chapter="0">
       <h1 data-text>Your bull<span class="glitch"><span
           v-for="item in glitchText"
@@ -177,39 +154,7 @@ export default {
 <style lang="scss">
 @import './styles/global.scss';
 @import './styles/variables.scss';
-
-.app {
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-}
-
-.logo {
-  position: fixed;
-  top: 2rem;
-  left: 2rem;
-  width: 60px;
-  height: 60px;
-  cursor: pointer;
-  z-index: 1000;
-  transition: color 0.3s ease, opacity 0.2s ease, visibility 0.2s;
-
-  &.logo-hidden {
-    opacity: 0;
-    visibility: hidden;
-  }
-
-  &.logo-inverted {
-    color: #fff;
-  }
-
-  @media (max-width: 768px) {
-    width: 50px;
-    height: 50px;
-    top: 1.5rem;
-    left: 1.5rem;
-  }
-}
+@import './styles/layout.scss';
 
 .hero {
   position: relative;
@@ -303,97 +248,6 @@ export default {
 
     .nowrap {
       white-space: nowrap;
-    }
-  }
-}
-
-// The page turns from paper to night here, and back again in .dawn-section.
-// These gradients are the fallback; once the scene is running it paints the
-// same turn itself, so the sections go transparent.
-.transition-section,
-.dawn-section {
-  position: relative;
-  width: 100%;
-  height: 50vh;
-
-  @media (max-width: 768px) {
-    height: 34vh;
-  }
-}
-
-.transition-section {
-  background: linear-gradient(180deg, #ffffff 0%, #0f0f0f 100%);
-}
-
-.dawn-section {
-  background: linear-gradient(180deg, #0f0f0f 0%, #ffffff 100%);
-}
-
-.scene-on {
-  .transition-section,
-  .dawn-section,
-  .about-section {
-    background: transparent;
-  }
-}
-
-.about-section {
-  position: relative;
-  z-index: 1;
-  background: #0f0f0f;
-  padding: clamp(5rem, 8vw, 8rem) $spacing-sm clamp(6rem, 14vh, 12rem);
-
-  @media (min-width: 900px) and (min-aspect-ratio: 9/10) {
-    padding-left: 0;
-  }
-  min-height: auto;
-
-  .journey-container {
-    display: flex;
-    flex-direction: column;
-    gap: clamp(24rem, 62vh, 44rem);
-  }
-
-  // Copy sits straight on the scene's background. On wide screens it keeps to
-  // a column on the left, clear of the logo, and the scene stays to the right.
-  [data-text] {
-    width: 100%;
-    max-width: 34rem;
-    margin: 0 auto;
-
-    @media (min-width: 900px) and (min-aspect-ratio: 9/10) {
-      --beside: 1;
-      width: 36vw;
-      margin: 0 0 0 clamp(6.5rem, 9vw, 13rem);
-    }
-  }
-
-  .section-title-standalone {
-    font-size: clamp(2.5rem, 4.6vw, 4.75rem);
-    font-weight: 800;
-    font-stretch: 112%;
-    letter-spacing: -0.035em;
-    line-height: 1.05;
-    color: #f2f2f2;
-    text-wrap: balance;
-  }
-
-  .copy {
-    h3 {
-      margin-bottom: 1.25rem;
-      font-size: clamp(2rem, 3.2vw, 3rem);
-      font-weight: 700;
-      font-stretch: 112%;
-      letter-spacing: -0.03em;
-      line-height: 1.1;
-      color: #f2f2f2;
-    }
-
-    p {
-      font-size: clamp(1.1rem, 1.35vw, 1.3rem);
-      line-height: 1.6;
-      color: rgba(255, 255, 255, 0.82);
-      text-wrap: pretty;
     }
   }
 }

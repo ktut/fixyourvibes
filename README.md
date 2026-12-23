@@ -46,6 +46,10 @@ npm run preview
 ## Project Structure
 
 - `src/App.vue` - Main application component with hero section
+- `src/ServicePage.vue` - Layout for the service pages; their copy is in `src/services.js`, one entry per page
+- `src/view.js` - Picks the page for a URL
+- `src/components/SiteHeader.vue` - Logo and the Services menu
+- `src/categorize.js` - Fills in the contact form from the visitor's own words (`npm test`)
 - `src/components/SceneBackground.vue` - Fixed 3D background. Maps scroll position to a chapter (0 to 7) and drives the scene; falls back to plain CSS gradients without WebGL2 and shows still compositions for `prefers-reduced-motion`
 - `src/scene/` - The scene itself, "The Exploded App": a SaaS dashboard sitting on its real stack (frontend, API gateway and services, databases, hosting), plus the surplus layers that appear in "The Problem"
   - `chapters.js` - One keyframe per page section: camera, focus, erosion, wiring, bugs. **Start here to retune the look**

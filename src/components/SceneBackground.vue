@@ -4,6 +4,8 @@
 // until it is ready (or if WebGL is missing) the page keeps its CSS backdrop.
 export default {
   name: 'SceneBackground',
+  // `chapter`: hold one view behind the first screen instead of touring them all
+  props: { chapter: { type: Number, default: null } },
   emits: ['ready'],
   async mounted() {
     this.alive = true
@@ -89,10 +91,12 @@ export default {
       const column = document.querySelector('.about-section [data-text]')
       const beside = getComputedStyle(column).getPropertyValue('--beside').trim() === '1'
       this.scene.column = beside ? (column.getBoundingClientRect().left + column.offsetWidth) / window.innerWidth : 0
-      this.dusk = at(document.querySelector('[data-flip="night"]'))
+      const dusk = document.querySelector('[data-flip="night"]')
+      this.dusk = dusk ? at(dusk) : { top: -9 * vh, h: 0 } // already night at the top
       this.dawn = at(document.querySelector('[data-flip="paper"]'))
     },
     targetP() {
+      if (this.chapter !== null) return this.chapter
       const y = window.scrollY + this.vh / 2
       const s = this.stops
       if (y <= s[0]) return 0
@@ -127,6 +131,7 @@ export default {
       this.life += dt
       const intro = Math.min(1, this.life / 0.9)
       scene.fade = intro * (2 - intro)
+      if (this.chapter !== null) scene.fade *= Math.min(1, Math.max(0, 1.7 - (window.scrollY / this.vh) * 2))
       scene.life = this.reduced ? 1e3 : this.life
 
       if (this.reduced) {

@@ -12,7 +12,8 @@ export default {
 <template>
   <footer class="footer">
     <p>
-      Copyright {{ currentYear }} <a href="https://rkdvis.com/" target="_blank" rel="noopener noreferrer">Ramzi Dreessen</a>
+      A collective based in Chicago and Nashville. Founded by
+      <a href="https://rkdvis.com/" target="_blank" rel="noopener">Ramzi Dreessen</a>. © {{ currentYear }}
     </p>
   </footer>
 </template>
