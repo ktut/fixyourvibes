@@ -90,37 +90,34 @@ export default {
         <div class="copy" data-chapter="2" data-text>
           <h3>So it made up its own</h3>
           <p>
-            AI tools write code that looks finished. Underneath are extra layers, copied logic and
-            security gaps that only show up in production. Fix the code alone, and the next prompt
-            can put them straight back.
+            The code looks finished. Underneath are extra layers, copied logic and security gaps,
+            and they show up in production.
           </p>
         </div>
 
         <div class="copy" data-chapter="3" data-text>
           <h3>First, we fix the app</h3>
           <p>
-            We read the whole codebase, cut what you don’t need, close the security holes and
-            repair what’s breaking. You keep the features your business relies on.
+            We cut what you don’t need, close the security holes and repair what’s breaking.
           </p>
         </div>
 
         <div class="copy" data-chapter="4" data-text>
           <h3>Then we fix how it gets built</h3>
           <p>
-            An AI coding tool works inside a harness: the instructions, skills and automatic checks
-            around the model. We build yours around your codebase, then train your staff to use it
-            and extend it themselves.
+            We build the harness around your AI tools, then train your staff to run it. The next
+            change follows your rules, not the model’s.
           </p>
         </div>
 
         <div class="copy" data-chapter="5" data-text>
           <h3>Guidance or a hard stop?</h3>
-          <p>Knowing which one each rule needs is the expertise.</p>
+          <p>We know which one each rule needs.</p>
           <dl>
             <dt>Guidance</dt>
-            <dd>Rules and skills the AI reads, for work that takes judgment. A model can still miss one.</dd>
+            <dd>Rules and skills, for work that takes judgment.</dd>
             <dt>Hard stops</dt>
-            <dd>ESLint errors and failed CI builds, for what must never ship. Nobody gets past them by accident, human or AI.</dd>
+            <dd>ESLint errors and failed CI builds, for what must never ship.</dd>
           </dl>
           <p><a href="/ai-coding-harness/">More about AI harness setup</a></p>
         </div>
@@ -129,8 +126,7 @@ export default {
           <h3>Who does the work</h3>
           <p>
             Three senior Java engineers with about 20 years each in enterprise software, and a
-            design-system and interface specialist with about 15. We cover the front end, Java and
-            Spring Boot services, AWS and Terraform, and the AI harness around all of it.
+            design-system and interface specialist with about 15.
           </p>
         </div>
 

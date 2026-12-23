@@ -1,19 +1,18 @@
 <script>
 import ContactForm from './components/ContactForm.vue'
 import Footer from './components/Footer.vue'
+import ServiceFigure from './components/ServiceFigure.vue'
 import SceneBackground from './components/SceneBackground.vue'
 import SiteHeader from './components/SiteHeader.vue'
 import { services } from './services.js'
 
 export default {
   name: 'ServicePage',
-  components: { ContactForm, Footer, SceneBackground, SiteHeader },
+  components: { ContactForm, Footer, SceneBackground, ServiceFigure, SiteHeader },
   props: { path: { type: String, required: true } },
   data() {
     return {
       page: services.find((s) => s.path === this.path),
-      harness: services[0],
-      others: services.filter((s) => s.path !== this.path),
       sceneOn: false
     }
   }
@@ -34,49 +33,11 @@ export default {
       <div class="dawn-section" data-flip="paper"></div>
 
       <article class="article">
-        <section v-for="s in page.sections" :key="s.title" class="row">
-          <h2 data-text>{{ s.title }}</h2>
-          <div class="body" data-text>
-            <p v-if="s.text">{{ s.text }}</p>
-            <ul v-if="s.list">
-              <li v-for="item in s.list" :key="item">{{ item }}</li>
-            </ul>
-          </div>
-        </section>
-
-        <section v-if="path !== harness.path" class="row">
-          <h2 data-text>Then we fix how it gets built</h2>
-          <div class="body" data-text>
-            <p>
-              We set up your AI coding tools and train your staff, so the next prompt doesn’t undo the repair.
-              <a :href="harness.path">More about AI harness setup</a>
-            </p>
-          </div>
-        </section>
-
-        <section v-for="[q, a] in page.questions" :key="q" class="row">
-          <h2 data-text>{{ q }}</h2>
-          <div class="body" data-text>
-            <p>{{ a }}</p>
-          </div>
-        </section>
-
-        <section class="row">
-          <h2 data-text>Who you’d work with</h2>
-          <div class="body" data-text>
-            <p>
-              Three senior Java engineers with about 20 years each in enterprise software, and a design-system and
-              interface specialist with about 15. We’re based in Chicago and Nashville.
-            </p>
-            <p class="also">
-              We also
-              <template v-for="(o, i) in others" :key="o.path"
-                ><a :href="o.path">{{ o.nav[0].toLowerCase() + o.nav.slice(1).replace('its security', 'security') }}</a
-                >{{ ['.', ' and '][others.length - 1 - i] ?? ', ' }}</template
-              >
-            </p>
-          </div>
-        </section>
+        <ServiceFigure v-if="page.figure" :kind="page.figure" />
+        <h2 data-text>What you end up with</h2>
+        <ul data-text>
+          <li v-for="o in page.outcomes" :key="o">{{ o }}</li>
+        </ul>
       </article>
     </main>
     <ContactForm :preset="page.form" />
@@ -127,85 +88,36 @@ $edge: clamp(6.5rem, 9vw, 13rem);
   .article {
     position: relative;
     z-index: 1;
-    padding: 3rem 1.5rem 4rem;
-    color: #262626;
-
-    @media (min-width: 900px) and (min-aspect-ratio: 9/10) {
-      padding: 4rem 4rem 5rem $edge;
-    }
-  }
-
-  .row {
-    max-width: 34rem;
+    width: 100%;
+    max-width: 37rem;
     margin: 0 auto;
-
-    & + .row {
-      margin-top: clamp(4rem, 9vh, 6.5rem);
-    }
+    padding: 3rem 1.5rem 1rem;
 
     @media (min-width: 900px) and (min-aspect-ratio: 9/10) {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
-      gap: 4rem;
-      max-width: 72rem;
-      margin: 0;
+      max-width: none;
+      padding: 4rem 4rem 1rem $edge;
     }
 
     h2 {
-      margin-bottom: 1.25rem;
-      font-size: clamp(1.6rem, 2.3vw, 2.2rem);
-      font-weight: 700;
-      font-stretch: 112%;
-      letter-spacing: -0.03em;
-      line-height: 1.12;
-      color: #161616;
-      text-wrap: balance;
-    }
-
-    .body {
-      max-width: 36rem;
-    }
-
-    p,
-    li {
-      font-size: 1.15rem;
-      line-height: 1.6;
-      text-wrap: pretty;
-    }
-
-    p + ul {
-      margin-top: 1.25rem;
-    }
-
-    .also {
-      margin-top: 1.75rem;
+      font-size: 1.05rem;
+      font-weight: 500;
+      color: #5c5c5c;
     }
 
     ul {
-      padding-left: 1.3em;
-      list-style: disc;
+      margin-top: 0.75rem;
+      list-style: none;
     }
 
     li {
-      padding-left: 0.3em;
-
-      & + li {
-        margin-top: 0.75rem;
-      }
-
-      &::marker {
-        color: #c8320f;
-        font-weight: 700;
-      }
-    }
-
-    a {
+      padding: 0.35rem 0;
+      font-size: clamp(1.4rem, 2.5vw, 2.25rem);
+      font-weight: 700;
+      font-stretch: 112%;
+      letter-spacing: -0.025em;
+      line-height: 1.2;
       color: #161616;
-      text-underline-offset: 0.2em;
-
-      &:hover {
-        color: #c8320f;
-      }
+      text-wrap: balance;
     }
   }
 }

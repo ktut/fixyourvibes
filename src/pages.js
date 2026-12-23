@@ -13,6 +13,7 @@ const organization = {
   url: `${SITE}/`,
   logo: `${SITE}/assets/wrench-logo.png`,
   description: 'A collective that repairs AI-built apps, sets up AI coding harnesses and trains teams to use them.',
+  knowsAbout: ['AI coding harnesses', 'ESLint', 'Continuous integration', 'Java', 'Spring Boot', 'AWS', 'Terraform', 'Design systems'],
   founder: { '@type': 'Person', name: 'Ramzi Dreessen', url: 'https://rkdvis.com/' },
   location: [
     { '@type': 'Place', name: 'Chicago, Illinois' },

@@ -42,6 +42,7 @@ npm run preview
 
 - `src/App.vue` - Main application component with hero section
 - `src/ServicePage.vue` - Layout for the service pages; their copy is in `src/services.js`, one entry per page
+- `src/components/ServiceFigure.vue` - Small drawings for service pages, used only where one explains more than words
 - `src/view.js` - Picks the page for a URL
 - `src/components/SiteHeader.vue` - Logo and the Services menu
 - `src/categorize.js` - Fills in the contact form from the visitor's own words (`npm test`)
