@@ -1,12 +1,14 @@
 <script>
 import ContactForm from './components/ContactForm.vue'
 import Footer from './components/Footer.vue'
+import SceneBackground from './components/SceneBackground.vue'
 
 export default {
   name: 'App',
   components: {
     ContactForm,
-    Footer
+    Footer,
+    SceneBackground
   },
   data() {
     return {
@@ -17,7 +19,8 @@ export default {
       ],
       animationInterval: null,
       glitchIndex: 0, // Track which position shows special character
-      logoInverted: false // Track if logo should be inverted
+      logoInverted: false, // Track if logo should be inverted
+      sceneOn: false // 3D backdrop is running; until then CSS paints the background
     }
   },
   mounted() {
@@ -63,23 +66,17 @@ export default {
       }, 3000)
     },
     handleScroll() {
-      // Check if we're scrolled into a dark section (about-section)
-      const aboutSection = document.querySelector('.about-section')
-      if (!aboutSection) {
-        this.logoInverted = false
-        return
+      // The logo sits on dark between the two points where the page flips tone
+      const logo = this.$refs.logo
+      if (!logo) return
+      const middle = (el) => {
+        const rect = el.getBoundingClientRect()
+        return rect.top + rect.height / 2
       }
-
-      const aboutRect = aboutSection.getBoundingClientRect()
-      const logoElement = this.$refs.logo
-      if (!logoElement) return
-
-      const logoRect = logoElement.getBoundingClientRect()
-
-      // Check if logo overlaps with about section
-      const isOverlapping = logoRect.bottom > aboutRect.top && logoRect.top < aboutRect.bottom
-
-      this.logoInverted = isOverlapping
+      const y = middle(logo)
+      this.logoInverted =
+        y > middle(document.querySelector('[data-flip="night"]')) &&
+        y < middle(document.querySelector('[data-flip="paper"]'))
     },
     scrollToTop() {
       window.scrollTo({
@@ -92,7 +89,8 @@ export default {
 </script>
 
 <template>
-  <div class="app">
+  <div class="app" :class="{ 'scene-on': sceneOn }">
+    <SceneBackground @ready="sceneOn = $event" />
     <img
       ref="logo"
       src="/assets/wrench-logo.png"
@@ -101,7 +99,7 @@ export default {
       :class="{ 'logo-inverted': logoInverted }"
       @click="scrollToTop"
     />
-    <main class="hero">
+    <main class="hero" data-chapter="0">
       <h1>Your bull<span class="glitch"><span
           v-for="item in glitchText"
           :key="item.key"
@@ -110,14 +108,14 @@ export default {
       <h2>Let us take a look instead.</h2>
     </main>
 
-    <div class="transition-section"></div>
+    <div class="transition-section" data-flip="night"></div>
 
     <section class="about-section">
       <div class="journey-container">
 
-        <h2 class="section-title-standalone">The Reality of AI-Generated Code</h2>
+        <h2 class="section-title-standalone" data-chapter="1">The Reality of AI-Generated Code</h2>
 
-        <div class="neuro-card content-card">
+        <div class="neuro-card content-card" data-chapter="2">
           <h3>The Problem</h3>
           <p>
             Modern AI code generators have democratized software development, but they've also
@@ -128,7 +126,7 @@ export default {
           </p>
         </div>
 
-        <div class="neuro-card content-card">
+        <div class="neuro-card content-card" data-chapter="3">
           <h3>Our Solution</h3>
           <p>
             We specialize in surgical refactoring and remediation of AI-generated SaaS applications.
@@ -139,7 +137,7 @@ export default {
           </p>
         </div>
 
-        <div class="neuro-card content-card large-card">
+        <div class="neuro-card content-card large-card" data-chapter="4">
           <h3>Our Team</h3>
           <p>
             We combine front-end precision with back-end
@@ -150,7 +148,7 @@ export default {
           </p>
         </div>
 
-        <div class="neuro-card content-card">
+        <div class="neuro-card content-card" data-chapter="5">
           <h3>Our Approach</h3>
           <p>
             Every engagement begins with a comprehensive technical audit. We trace through your
@@ -161,7 +159,7 @@ export default {
           </p>
         </div>
 
-        <div class="neuro-card content-card">
+        <div class="neuro-card content-card" data-chapter="6">
           <h3>Why It Matters</h3>
           <p>
             Your application is more than code—it's your business engine. When that engine is
@@ -175,7 +173,9 @@ export default {
       </div>
     </section>
 
-    <ContactForm />
+    <div class="dawn-section" data-flip="paper"></div>
+
+    <ContactForm data-chapter="7" />
     <Footer />
   </div>
 </template>
@@ -219,11 +219,14 @@ export default {
 }
 
 .hero {
+  position: relative;
+  width: 100%;
   flex: 1;
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  padding: $spacing-md;
+  z-index: 1;
+  justify-content: flex-start;
+  padding: clamp(6.5rem, 15vh, 11rem) $spacing-md $spacing-md;
   text-align: center;
   margin: 0 auto;
   min-height: 100vh;
@@ -297,33 +300,41 @@ export default {
   }
 }
 
-.transition-section {
+// The page turns from paper to night here, and back again in .dawn-section.
+// These gradients are the fallback; once the scene is running it paints the
+// same turn itself, so the sections go transparent.
+.transition-section,
+.dawn-section {
   position: relative;
   width: 100%;
   height: 50vh;
-  background: linear-gradient(180deg,
-    rgba(255, 255, 255, 0) 0%,
-    rgba(240, 240, 240, 0.05) 10%,
-    rgba(220, 220, 220, 0.1) 20%,
-    rgba(180, 180, 180, 0.2) 30%,
-    rgba(140, 140, 140, 0.35) 40%,
-    rgba(100, 100, 100, 0.5) 50%,
-    rgba(70, 70, 70, 0.65) 60%,
-    rgba(40, 40, 40, 0.8) 70%,
-    rgba(25, 25, 25, 0.9) 80%,
-    rgba(15, 15, 15, 0.95) 90%,
-    #0f0f0f 100%
-  );
 
   @media (max-width: 768px) {
-    height: 30vh;
+    height: 34vh;
+  }
+}
+
+.transition-section {
+  background: linear-gradient(180deg, #ffffff 0%, #0f0f0f 100%);
+}
+
+.dawn-section {
+  background: linear-gradient(180deg, #0f0f0f 0%, #ffffff 100%);
+}
+
+.scene-on {
+  .transition-section,
+  .dawn-section,
+  .about-section {
+    background: transparent;
   }
 }
 
 .about-section {
   position: relative;
+  z-index: 1;
   background: #0f0f0f;
-  padding: clamp(5rem, 8vw, 8rem) $spacing-sm clamp(10rem, 10vw, 20rem);
+  padding: clamp(5rem, 8vw, 8rem) $spacing-sm clamp(6rem, 14vh, 12rem);
   min-height: auto;
 
   .journey-container {
@@ -332,7 +343,7 @@ export default {
     margin: 0 auto;
     display: flex;
     flex-direction: column;
-    gap: clamp(15rem, 25vw, 30rem);
+    gap: clamp(24rem, 62vh, 44rem);
   }
 
   .section-title-standalone {
@@ -345,30 +356,34 @@ export default {
     letter-spacing: -0.03em;
     line-height: 1.1;
     text-align: center;
-    margin-bottom: clamp(8rem, 12vw, 15rem);
     width: 100%;
+    text-wrap: balance;
+    // the scene's ash can pass right behind this title
+    filter: drop-shadow(0 0 6px rgba(15, 15, 15, 0.9)) drop-shadow(0 0 26px rgba(15, 15, 15, 0.95));
   }
 
   .neuro-card {
     position: relative;
-    padding: clamp(2.5rem, 6vw, 6rem);
-    background: #0f0f0f;
+    width: 100%;
+    max-width: 34rem;
+    padding: clamp(2.25rem, 3.2vw, 3.25rem);
+    background: rgba(13, 13, 13, 0.82);
     box-shadow:
-      20px 20px 60px #050505,
-      -20px -20px 60px #1a1a1a,
-      inset 2px 2px 5px rgba(255, 255, 255, 0.02),
-      inset -2px -2px 5px rgba(0, 0, 0, 0.5);
-    transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+      0 30px 80px rgba(0, 0, 0, 0.55),
+      inset 1px 1px 0 rgba(255, 255, 255, 0.09),
+      inset -1px -1px 0 rgba(255, 255, 255, 0.03);
+    transition: box-shadow 0.6s cubic-bezier(0.4, 0, 0.2, 1), transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
 
     @media (max-width: 768px) {
-      padding: clamp(2rem, 4vw, 2.5rem);
+      padding: 2rem 1.75rem;
+      background: rgba(13, 13, 13, 0.86);
     }
 
     &.content-card {
       h3 {
         font-size: clamp(1.8rem, 3.5vw, 2.5rem);
         font-weight: 600;
-        margin-bottom: clamp(1.5rem, 3vw, 3rem);
+        margin-bottom: 1.5rem;
         color: #e0e0e0;
         letter-spacing: -0.02em;
 
@@ -381,9 +396,9 @@ export default {
         font-family: 'Lora', 'Georgia', 'Times New Roman', serif;
         font-size: clamp(1.05rem, 2vw, 1.2rem);
         line-height: 1.7;
-        color: rgba(255, 255, 255, 0.7);
+        color: rgba(255, 255, 255, 0.78);
         font-weight: 400;
-        text-wrap: balance;
+        text-wrap: pretty;
 
         @media (max-width: 768px) {
           line-height: 1.6;
@@ -404,49 +419,31 @@ export default {
           border-bottom-color: #ffffff;
         }
       }
-
-      &.large-card {
-        padding: clamp(3rem, 7vw, 7rem);
-        box-shadow:
-          25px 25px 75px #080808,
-          -25px -25px 75px #1c1c1c,
-          inset 3px 3px 8px rgba(255, 255, 255, 0.03),
-          inset -3px -3px 8px rgba(0, 0, 0, 0.6);
-
-        @media (max-width: 768px) {
-          padding: 2.5rem;
-        }
-      }
     }
 
     &:hover {
       box-shadow:
-        25px 25px 70px #030303,
-        -25px -25px 70px #1f1f1f,
-        inset 3px 3px 6px rgba(255, 255, 255, 0.04),
-        inset -3px -3px 6px rgba(0, 0, 0, 0.7);
-      transform: translateY(-8px) scale(1.01);
+        0 36px 90px rgba(0, 0, 0, 0.65),
+        inset 1px 1px 0 rgba(255, 255, 255, 0.16),
+        inset -1px -1px 0 rgba(255, 255, 255, 0.05);
+      transform: translateY(-6px);
     }
 
+    // cards alternate sides; the scene shifts to the open half
     &:nth-child(even) {
       margin-left: auto;
       margin-right: 0;
-      max-width: 85%;
-
-      @media (max-width: 768px) {
-        margin-left: 0;
-        max-width: 100%;
-      }
     }
 
-    &:nth-child(odd):not(.section-title-standalone) {
+    &:nth-child(odd) {
       margin-left: 0;
       margin-right: auto;
-      max-width: 85%;
+    }
 
-      @media (max-width: 768px) {
-        margin-right: 0;
-        max-width: 100%;
+    @media (max-width: 768px) {
+      &:nth-child(n) {
+        margin-left: auto;
+        margin-right: auto;
       }
     }
   }

@@ -113,14 +113,18 @@ export default {
 @import '../styles/variables.scss';
 
 .contact-section {
-  background: $bg-secondary;
-  padding: $spacing-lg $spacing-md;
-  border-top: 1px solid $border-primary;
+  position: relative;
+  z-index: 1;
+  padding: clamp(4rem, 14vh, 9rem) $spacing-md clamp(6rem, 22vh, 13rem);
 }
 
 .container {
   max-width: $width-container-max;
   margin: 0 auto;
+  padding: clamp(1.75rem, 4vw, 3rem);
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid $border-primary;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.1);
 
   h3 {
     font-size: 2rem;

@@ -44,5 +44,16 @@ npm run preview
 ## Project Structure
 
 - `src/App.vue` - Main application component with hero section
+- `src/components/SceneBackground.vue` - Fixed 3D background. Maps scroll position to a chapter (0 to 7) and drives the scene; falls back to plain CSS gradients without WebGL2 and shows still compositions for `prefers-reduced-motion`
+- `src/scene/` - The scene itself, "The Exploded App": a SaaS dashboard sitting on its real stack (client, components, API, services, data, infrastructure)
+  - `chapters.js` - One keyframe per page section: camera, focus, erosion, wiring, bugs. **Start here to retune the look**
+  - `art.js` - Draws the UI and architecture layers to canvas textures
+  - `shaders.js` - Glass, particles, light trails, depth of field, bloom and the paper/night flip
+  - `ArchitectureScene.js` - Three.js engine that ties them together
+  - In dev, `__scene.debug = { p: 2, t: 12 }` in the console freezes a chapter and time; set it to `null` to resume
 - `src/components/ContactForm.vue` - Contact form component
 - `src/main.js` - Application entry point
+
+## Scene markup
+
+Sections opt in to the background with attributes in `src/App.vue`: `data-chapter="n"` marks the element whose centre triggers keyframe `n`, and `data-flip="night"` / `data-flip="paper"` mark where the page turns dark and light again.

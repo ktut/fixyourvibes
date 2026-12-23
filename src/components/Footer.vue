@@ -21,6 +21,8 @@ export default {
 @import '../styles/variables.scss';
 
 .footer {
+  position: relative;
+  z-index: 1;
   background: #0f0f0f;
   padding: $spacing-md;
   text-align: center;
