@@ -1,5 +1,8 @@
-import { createApp } from 'vue'
+import { createApp, createSSRApp } from 'vue'
 import './styles/reset.css'
 import App from './App.vue'
 
-createApp(App).mount('#app')
+// The production HTML already contains the page, so take it over in place
+const root = document.getElementById('app')
+const create = root.firstElementChild ? createSSRApp : createApp
+create(App).mount(root)

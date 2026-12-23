@@ -15,7 +15,7 @@
 //  clones     scaled-out copies               dust   ambient bokeh
 export const CHAPTERS = [
   // hero: the demo works. Then it ships. (See INTRO in ArchitectureScene.js)
-  { az: -0.3, el: 0.74, dist: 19.5, look: 1, sx: -0.06, sy: -0.52, focus: 1, ap: 0.14, gap: 0.62, lift: 1, erode: 0.42, ash: 0.75, glitch: 0.25, loose: 0.55, fault: 0.5, wires: 0, rogue: 0, flow: 0.8, spot: 0, scan: 0, clones: 0, dust: 0.08 },
+  { az: -0.3, el: 0.74, dist: 19.5, look: 1, sx: -0.06, sy: -0.63, focus: 1, ap: 0.14, gap: 0.62, lift: 1, erode: 0.42, ash: 0.75, glitch: 0.25, loose: 0.55, fault: 0.5, wires: 0, rogue: 0, flow: 0.8, spot: 0, scan: 0, clones: 0, dust: 0.08 },
   // the reality: orbit past the interface to the system underneath it
   { az: 0.42, el: 0.42, dist: 25, look: 1, sx: 0, sy: -0.4, focus: 0.85, ap: 0.24, gap: 2.4, lift: 1, erode: 0.3, ash: 0.8, glitch: 0.4, loose: 0.3, fault: 0.6, wires: 1, rogue: 0, flow: 1, spot: 0, scan: 0, clones: 0, dust: 0.45 },
   // the problem: layers nobody needs, duplicated services, a browser wired to the database

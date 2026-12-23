@@ -35,6 +35,8 @@ export default {
 
         if (response.ok) {
           this.submitStatus = 'success'
+          // no personal details here, only that an enquiry was sent
+          window.gtag?.('event', 'generate_lead', { form: 'contact' })
           this.form = {
             name: '',
             email: '',

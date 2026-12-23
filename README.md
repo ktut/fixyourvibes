@@ -35,6 +35,8 @@ npm run build
 
 The built files will be in the `dist` directory.
 
+The build also writes the page text into the HTML (`scripts/prerender.mjs`), so search engines and link previews can read it without JavaScript. Titles, descriptions and structured data live in `src/pages.js`, one entry per URL; each entry becomes an HTML file and a line in `sitemap.xml`.
+
 ## Preview Production Build
 
 ```bash

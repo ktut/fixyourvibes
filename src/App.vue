@@ -95,6 +95,7 @@ export default {
           class="glitch-char"
         >{{ item.char }}</span></span>t <br class="break-mobile hide-larger"/>vibe-coded app <br class="break-mobile"/>is going to break <br class="break-mobile hide-larger"/>in production.</h1>
       <h2>Let us take a look instead.</h2>
+      <p class="hero-offer">We repair, secure and look after <span class="nowrap">AI-built</span> apps for businesses without a full-time engineering team.</p>
     </main>
 
     <div class="transition-section" data-flip="night"></div>
@@ -211,7 +212,7 @@ export default {
   flex-direction: column;
   z-index: 1;
   justify-content: flex-start;
-  padding: clamp(6.5rem, 15vh, 11rem) $spacing-md $spacing-md;
+  padding: clamp(5.5rem, 12vh, 10rem) $spacing-md $spacing-md;
   text-align: center;
   margin: 0 auto;
   min-height: 100vh;
@@ -235,8 +236,13 @@ export default {
   h1 {
     font-size: clamp(2.5rem, 6vw, 6rem);
     font-weight: 800;
-    margin-bottom: $spacing-sm;
-    line-height: 1.2;
+    margin-bottom: 1.25rem;
+    line-height: 1.12;
+
+    @media (max-width: 480px) {
+      font-size: 10.2vw; // keeps each line whole on small phones
+    }
+
     background: $gradient-primary;
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
@@ -282,6 +288,24 @@ export default {
     font-weight: 400;
     color: $text-secondary;
     max-width: $width-container-max;
+  }
+
+  .hero-offer {
+    margin-top: 0.4rem;
+    font-size: clamp(1rem, 1.5vw, 1.15rem);
+    line-height: 1.5;
+    color: $text-secondary;
+    max-width: 60rem;
+    text-align: left;
+    text-wrap: balance;
+
+    .nowrap {
+      white-space: nowrap;
+    }
+
+    @media (min-width: 768px) {
+      text-align: center;
+    }
   }
 }
 
