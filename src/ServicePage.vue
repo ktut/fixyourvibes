@@ -48,21 +48,16 @@ export default {
           <h2 data-text>Then we fix how it gets built</h2>
           <div class="body" data-text>
             <p>
-              Repairs don’t last if the next prompt undoes them. We set up the AI coding tools your staff use and
-              train them to run the setup: rules and skills for work that takes judgment, and ESLint errors and
-              failed CI builds for what must never ship.
+              We set up your AI coding tools and train your staff, so the next prompt doesn’t undo the repair.
               <a :href="harness.path">More about AI harness setup</a>
             </p>
           </div>
         </section>
 
-        <section class="row">
-          <h2 data-text>Common questions</h2>
+        <section v-for="[q, a] in page.questions" :key="q" class="row">
+          <h2 data-text>{{ q }}</h2>
           <div class="body" data-text>
-            <template v-for="[q, a] in page.questions" :key="q">
-              <h3>{{ q }}</h3>
-              <p>{{ a }}</p>
-            </template>
+            <p>{{ a }}</p>
           </div>
         </section>
 
@@ -70,9 +65,8 @@ export default {
           <h2 data-text>Who you’d work with</h2>
           <div class="body" data-text>
             <p>
-              Fix Your Vibes is a collective based in Chicago and Nashville: three senior Java engineers with about
-              20 years each in enterprise software, and a design-system and interface specialist with about 15. We
-              cover the front end, Java and Spring Boot services, AWS and Terraform, and the AI harness around it all.
+              Three senior Java engineers with about 20 years each in enterprise software, and a design-system and
+              interface specialist with about 15. We’re based in Chicago and Nashville.
             </p>
             <p class="also">
               We also
@@ -168,13 +162,6 @@ $edge: clamp(6.5rem, 9vw, 13rem);
       text-wrap: balance;
     }
 
-    h3 {
-      font-size: 1.25rem;
-      font-weight: 700;
-      line-height: 1.35;
-      color: #161616;
-    }
-
     .body {
       max-width: 36rem;
     }
@@ -190,11 +177,6 @@ $edge: clamp(6.5rem, 9vw, 13rem);
       margin-top: 1.25rem;
     }
 
-    h3 + p {
-      margin-top: 0.35rem;
-    }
-
-    p + h3,
     .also {
       margin-top: 1.75rem;
     }

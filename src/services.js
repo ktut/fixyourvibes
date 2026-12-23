@@ -69,16 +69,6 @@ export const services = [
           'A plain-language account of what’s risky and what can wait.',
           'Repairs in order of what could hurt you most.'
         ]
-      },
-      {
-        title: 'Secure these today',
-        list: [
-          'The code repository, with an owner account your company controls.',
-          'The domain name and its DNS settings.',
-          'Hosting and cloud accounts, including the billing contact.',
-          'The database, plus a recent backup you have actually tried to restore.',
-          'Keys for payments, email and other services. Change them once the previous developer’s access has ended.'
-        ]
       }
     ],
     questions: [
@@ -113,15 +103,6 @@ export const services = [
           'The tool your team already likes, without the security gaps.',
           'Proper logins, permissions and backups.',
           'Hosting your company owns, and a safe way to release changes.'
-        ]
-      },
-      {
-        title: 'Four questions to ask this week',
-        list: [
-          'Whose account does it run on, and what happens if they leave?',
-          'Can someone who isn’t logged in open any page or file?',
-          'When was the last backup, and has anyone restored it?',
-          'If it stopped tomorrow, what would your team do instead?'
         ]
       }
     ],
@@ -165,7 +146,6 @@ export const services = [
       }
     ],
     questions: [
-      ['Can we check anything ourselves?', 'Yes. Sign in as an ordinary user, open a record, and change the number in the address bar. Then open the same address signed out. If you see something you shouldn’t, treat it as urgent.'],
       ['Is this a penetration test or a certificate?', 'No. It’s a code review and repair. If a customer or regulator asks for a formal penetration test or a certification, you’ll need an accredited firm. Fixing the known problems first makes that go better.']
     ]
   },
