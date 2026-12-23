@@ -131,8 +131,8 @@ export default {
           <h3>Our Team</h3>
           <p>
             We combine front-end precision with back-end
-            infrastructure expertise (Java, Spring Boot, Terraform, AWS), strategic business
-            consulting, and rapid development capabilities (Ruby on Rails) to deliver comprehensive
+            infrastructure expertise (Java, Spring Boot, Terraform, AWS) and strategic business
+            consulting to deliver comprehensive
             solutions that don't just fix bugs—they transform fragile codebases into resilient,
             production-ready systems.
           </p>

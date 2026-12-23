@@ -332,7 +332,7 @@ export function drawServices() {
   ;['Auth', 'Users', 'Orders', 'Billing'].forEach((n, i) =>
     a.block(COLUMNS[i], -0.7, 2.05, 2.1, 1.05, n, { size: 100, fault: i > 1 ? 1 : 0, top: led(a) }))
   a.block(0, 2.2, 9.25, 1.1, 0.46, 'API gateway', { size: 66 })
-  a.spine('API & Services', 'Java  ·  Rails')
+  a.spine('API & Services', 'Java  ·  Spring Boot')
   return a
 }
 
