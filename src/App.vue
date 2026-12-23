@@ -122,7 +122,7 @@ export default {
             <dt>Hard stops</dt>
             <dd>ESLint errors and failed CI builds, for what must never ship. Nobody gets past them by accident, human or AI.</dd>
           </dl>
-          <p><a href="/ai-coding-harness/">How we decide what goes where</a></p>
+          <p><a href="/ai-coding-harness/">More about AI harness setup</a></p>
         </div>
 
         <div class="copy" data-chapter="6" data-text>

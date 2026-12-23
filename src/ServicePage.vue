@@ -38,23 +38,9 @@ export default {
           <h2 data-text>{{ s.title }}</h2>
           <div class="body" data-text>
             <p v-if="s.text">{{ s.text }}</p>
-            <table v-if="s.table">
-              <thead>
-                <tr><th v-for="h in s.table.head" :key="h" scope="col">{{ h }}</th></tr>
-              </thead>
-              <tbody>
-                <tr v-for="[rule, place, why] in s.table.rows" :key="rule">
-                  <th scope="row">{{ rule }}</th>
-                  <td><strong :class="{ stop: place !== 'Guidance' }">{{ place }}</strong> {{ why }}</td>
-                </tr>
-              </tbody>
-            </table>
             <ul v-if="s.list">
               <li v-for="item in s.list" :key="item">{{ item }}</li>
             </ul>
-            <ol v-if="s.steps">
-              <li v-for="[name, text] in s.steps" :key="name"><strong>{{ name }}.</strong> {{ text }}</li>
-            </ol>
           </div>
         </section>
 
@@ -65,7 +51,7 @@ export default {
               Repairs don’t last if the next prompt undoes them. We set up the AI coding tools your staff use and
               train them to run the setup: rules and skills for work that takes judgment, and ESLint errors and
               failed CI builds for what must never ship.
-              <a :href="harness.path">How we decide what goes where</a>
+              <a :href="harness.path">More about AI harness setup</a>
             </p>
           </div>
         </section>
@@ -200,48 +186,8 @@ $edge: clamp(6.5rem, 9vw, 13rem);
       text-wrap: pretty;
     }
 
-    p + ul,
-    p + table {
+    p + ul {
       margin-top: 1.25rem;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 1.05rem;
-      line-height: 1.5;
-      text-align: left;
-    }
-
-    thead {
-      font-size: 0.95rem;
-      color: #5c5c5c;
-    }
-
-    th,
-    td {
-      width: 50%;
-      padding: 0.9rem 1.25rem 0.9rem 0;
-      vertical-align: top;
-      border-bottom: 1px solid #d5d5d5;
-    }
-
-    tbody th {
-      font-weight: 500;
-      color: #161616;
-    }
-
-    strong {
-      font-weight: 700;
-      color: #161616;
-    }
-
-    td strong {
-      display: block;
-    }
-
-    td .stop {
-      color: #c8320f;
     }
 
     h3 + p {
@@ -253,17 +199,9 @@ $edge: clamp(6.5rem, 9vw, 13rem);
       margin-top: 1.75rem;
     }
 
-    ul,
-    ol {
-      padding-left: 1.3em;
-    }
-
     ul {
+      padding-left: 1.3em;
       list-style: disc;
-    }
-
-    ol {
-      list-style: decimal;
     }
 
     li {
