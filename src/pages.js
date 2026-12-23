@@ -15,9 +15,9 @@ const organization = {
 export const pages = [
   {
     path: '/',
-    title: 'AI-Built App Repair, Security & Support | Fix Your Vibes',
+    title: 'AI-Built App Repair & Security | Fix Your Vibes',
     description:
-      'Senior engineers who repair, secure and look after AI-built apps, for mid-sized businesses without a full-time engineering team.',
+      'Senior engineers who repair and secure AI-built apps, for mid-sized businesses without a full-time engineering team.',
     schema: [
       organization,
       {
@@ -29,8 +29,8 @@ export const pages = [
       },
       {
         '@type': 'Service',
-        name: 'AI-built app repair, security and support',
-        serviceType: 'Software repair and maintenance',
+        name: 'AI-built app repair and security',
+        serviceType: 'Software repair',
         description:
           'Code audits, refactoring, security fixes and deployment work for applications built with AI tools.',
         provider: { '@id': organization['@id'] },

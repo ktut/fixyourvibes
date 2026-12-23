@@ -1,15 +1,17 @@
 <script>
+import { categorize } from '../categorize.js'
+
 // The enquiry is one sentence to correct rather than a form to fill in. Every
 // blank starts on an answer that is safe to leave alone; the email says which
 // ones the sender actually chose.
 const BLANKS = {
   size: {
     label: 'Company size',
-    options: ['a small team', '10 to 50 people', '50 to 200 people', '200 to 1,000 people', 'over 1,000 people', 'just me']
+    options: ['a small team', 'a company of 10–50', 'a company of 50–200', 'a company of 200–1,000', 'a company of over 1,000', 'a one-person business']
   },
   app: {
     label: 'Kind of app',
-    options: ['a web app', 'an internal tool', 'a customer portal', 'an online store', 'a SaaS product', 'a mobile app', 'a prototype']
+    options: ['web app', 'internal tool', 'customer portal', 'online store', 'SaaS product', 'mobile app', 'prototype']
   },
   tool: {
     label: 'Built with',
@@ -19,16 +21,16 @@ const BLANKS = {
     label: 'Main problem',
     options: [
       'It keeps breaking', 'It may not be secure', 'It’s too slow', 'Nobody can maintain it',
-      'The interface is a mess', 'Every fix breaks something', 'It’s stuck before launch', 'We want a second opinion'
+      'The interface is a mess', 'Every fix causes new bugs', 'It isn’t ready to launch', 'We want a second opinion'
     ]
   },
   area: {
     label: 'Where the problem is',
-    options: ['parts unknown', 'the front end', 'logins and permissions', 'the API and services', 'the database', 'payments', 'hosting and deployment', 'pretty much everywhere']
+    options: ['hard to pin down', 'in the front end', 'with logins and access', 'in the API and services', 'in the database', 'with payments', 'with hosting', 'everywhere']
   },
   timing: {
     label: 'How soon',
-    options: ['in the next few weeks', 'today, it’s down', 'this week', 'in the next few months', 'at some point']
+    options: ['in the next few weeks', 'today, because it’s down', 'this week', 'in the next few months', 'whenever suits you']
   }
 }
 const defaults = () => Object.fromEntries(Object.entries(BLANKS).map(([k, b]) => [k, b.options[0]]))
@@ -38,7 +40,8 @@ export default {
   data() {
     return {
       answers: defaults(),
-      chosen: {},
+      chosen: {}, // set by hand
+      guessed: {}, // filled in from the visitor's own words
       name: '',
       email: '',
       note: '',
@@ -49,23 +52,47 @@ export default {
   computed: {
     // the sentence in pieces: plain strings, and { key } for each blank
     lines() {
-      const b = (key) => ({ key, ...BLANKS[key] })
+      const b = (key, end = '') => ({ key, end, ...BLANKS[key] })
       return [
-        ['We’re ', b('size'), ' with ', b('app'), ' built with ', b('tool'), '.'],
-        [b('problem'), '. The trouble is in ', b('area'), '.'],
-        ['We’d like help ', b('timing'), '.']
+        ['We’re ', b('size', '.'), ' Our ', b('app'), ' was built with ', b('tool', '.')],
+        [b('problem', '.'), ' The problem is ', b('area', '.')],
+        ['We’d like help ', b('timing', '.')]
       ]
     },
+    anyGuess() {
+      return Object.values(this.guessed).some(Boolean)
+    },
     sentence() {
-      return this.lines.map((l) => l.map((x) => (x.key ? this.answers[x.key] : x)).join('')).join(' ')
+      return this.lines.map((l) => l.map((x) => (x.key ? this.answers[x.key] + x.end : x)).join('')).join(' ')
     }
   },
+  watch: {
+    // Prefill as they type, but never touch an answer they picked themselves
+    note(text) {
+      clearTimeout(this.timer)
+      this.timer = setTimeout(() => {
+        const found = categorize(text)
+        for (const k of Object.keys(BLANKS)) {
+          if (this.chosen[k]) continue
+          this.answers[k] = found[k] ?? BLANKS[k].options[0]
+          this.guessed[k] = k in found
+        }
+      }, 250)
+    }
+  },
+  beforeUnmount() {
+    clearTimeout(this.timer)
+  },
   methods: {
+    pick(key) {
+      this.chosen[key] = true
+      this.guessed[key] = false
+    },
     async handleSubmit() {
       this.isSubmitting = true
       this.submitStatus = null
       const a = this.answers
-      const untouched = Object.keys(BLANKS).filter((k) => !this.chosen[k]).map((k) => BLANKS[k].label)
+      const labels = (test) => Object.keys(BLANKS).filter(test).map((k) => BLANKS[k].label).join(', ') || 'none'
 
       try {
         const formspreeEndpoint = import.meta.env.VITE_FORMSPREE_ENDPOINT || 'https://formspree.io/f/myzlggao'
@@ -78,9 +105,11 @@ export default {
           body: JSON.stringify({
             name: this.name,
             email: this.email,
-            message: [this.sentence, this.note.trim()].filter(Boolean).join('\n\n'),
+            message: [this.note.trim(), this.sentence].filter(Boolean).join('\n\n'),
             ...Object.fromEntries(Object.entries(BLANKS).map(([k, b]) => [b.label, a[k]])),
-            'Left on the default answer': untouched.join(', ') || 'none',
+            'Chosen by hand': labels((k) => this.chosen[k]),
+            'Guessed from their words': labels((k) => this.guessed[k]),
+            'Left on the default answer': labels((k) => !this.chosen[k] && !this.guessed[k]),
             _replyto: this.email,
             _subject: `Fix Your Vibes: ${a.problem} (${a.app}, ${a.tool})`
           })
@@ -112,17 +141,27 @@ export default {
 
       <form v-else @submit.prevent="handleSubmit">
         <h3>What needs fixing?</h3>
-        <p class="hint">Tap the underlined parts to make this yours.</p>
+
+        <label class="words">
+          <span>Tell us in your own words</span>
+          <textarea
+            v-model="note"
+            name="note"
+            rows="2"
+            placeholder="Our Lovable app keeps crashing at checkout…"
+          ></textarea>
+        </label>
+        <p class="hint">{{ anyGuess ? 'We filled this in from what you wrote. Tap anything that’s off.' : 'Or just tap the underlined parts.' }}</p>
 
         <div class="sentence">
           <p v-for="(line, i) in lines" :key="i">
             <template v-for="(part, j) in line" :key="j">
-              <span v-if="part.key" class="blank" :class="{ chosen: chosen[part.key] }">
-                <span class="answer" aria-hidden="true">{{ answers[part.key] }}</span>
-                <select v-model="answers[part.key]" :aria-label="part.label" @change="chosen[part.key] = true">
+              <span v-if="part.key" class="keep"><span class="blank" :class="{ chosen: chosen[part.key] || guessed[part.key] }">
+                <span :key="answers[part.key]" class="answer" :class="{ filled: guessed[part.key] }" aria-hidden="true">{{ answers[part.key] }}</span>
+                <select v-model="answers[part.key]" :aria-label="part.label" @change="pick(part.key)">
                   <option v-for="o in part.options" :key="o" :value="o">{{ o }}</option>
                 </select>
-              </span>
+              </span>{{ part.end }}</span>
               <template v-else>{{ part }}</template>
             </template>
           </p>
@@ -136,10 +175,6 @@ export default {
           <label>
             <span>Email to reply to</span>
             <input v-model="email" type="email" name="email" autocomplete="email" required />
-          </label>
-          <label class="wide">
-            <span>Anything else? (optional)</span>
-            <input v-model="note" type="text" name="note" autocomplete="off" />
           </label>
         </div>
 
@@ -196,12 +231,49 @@ $accent: #c8320f;
 }
 
 .hint {
-  margin-top: 0.6rem;
+  margin-top: 1.25rem;
   color: #5c5c5c;
 }
 
+.words {
+  display: block;
+  max-width: 46rem;
+  margin-top: 1.5rem;
+
+  span {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+  }
+
+  textarea {
+    display: block;
+    width: 100%;
+    padding: 0.85rem 1rem;
+    font: inherit;
+    font-size: 1.15rem;
+    line-height: 1.45;
+    color: $ink;
+    background: #fff;
+    border: 2px solid #767676;
+    border-radius: $border-radius;
+    resize: vertical;
+    field-sizing: content;
+    min-height: 5.1rem;
+
+    &::placeholder {
+      color: #6b6b6b;
+    }
+
+    &:focus {
+      outline: none;
+      border-color: $accent;
+    }
+  }
+}
+
 .sentence {
-  margin: clamp(1.75rem, 4vh, 2.75rem) 0 clamp(2rem, 5vh, 3.25rem);
+  margin: 0.6rem 0 clamp(1.75rem, 4vh, 2.75rem);
   font-size: clamp(1.45rem, 2.5vw, 2.35rem);
   font-weight: 500;
   letter-spacing: -0.02em;
@@ -214,10 +286,16 @@ $accent: #c8320f;
 
 // The visible answer sets the width; a real select lies invisibly on top, so
 // phones and keyboards get their native picker.
+// a full stop never wraps away from its answer
+.keep {
+  white-space: nowrap;
+}
+
 .blank {
+  white-space: normal;
   position: relative;
   display: inline-block;
-  max-width: 100%;
+  max-width: calc(100% - 0.35em);
   line-height: 1.2;
 
   .answer {
@@ -250,6 +328,10 @@ $accent: #c8320f;
     cursor: pointer;
   }
 
+  .filled {
+    animation: filled 0.9s ease-out;
+  }
+
   &:hover .answer,
   &.chosen .answer {
     color: $accent;
@@ -263,6 +345,18 @@ $accent: #c8320f;
   }
 }
 
+@keyframes filled {
+  from {
+    background: rgba($accent, 0.22);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .blank .filled {
+    animation: none;
+  }
+}
+
 .reply {
   display: grid;
   gap: 1.5rem 2.5rem;
@@ -270,10 +364,6 @@ $accent: #c8320f;
 
   @media (min-width: 600px) {
     grid-template-columns: 1fr 1fr;
-
-    .wide {
-      grid-column: 1 / -1;
-    }
   }
 
   span {

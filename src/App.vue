@@ -100,8 +100,7 @@ export default {
           :key="item.key"
           class="glitch-char"
         >{{ item.char }}</span></span>t <br class="break-mobile hide-larger"/>vibe-coded app <br class="break-mobile"/>is going to break <br class="break-mobile hide-larger"/>in production.</h1>
-      <h2 data-text>Let us take a look instead.</h2>
-      <p class="hero-offer" data-text>We repair, secure and look after <span class="nowrap">AI-built</span> apps for businesses without a full-time engineering team.</p>
+      <h2 data-text>Let us take a look instead. We repair and secure <span class="nowrap">AI-built</span> apps for businesses without a full-time engineering team.</h2>
     </main>
 
     <div class="transition-section" data-flip="night"></div>
@@ -294,27 +293,16 @@ export default {
   }
 
   h2 {
-    font-size: clamp(1.2rem, 3vw, 2rem);
+    max-width: 46rem;
+    font-size: clamp(1.15rem, 1.9vw, 1.6rem);
     font-weight: 400;
+    line-height: 1.4;
+    letter-spacing: -0.01em;
     color: $text-secondary;
-    max-width: $width-container-max;
-  }
-
-  .hero-offer {
-    margin-top: 0.4rem;
-    font-size: clamp(1rem, 1.5vw, 1.15rem);
-    line-height: 1.5;
-    color: $text-secondary;
-    max-width: 60rem;
-    text-align: left;
     text-wrap: balance;
 
     .nowrap {
       white-space: nowrap;
-    }
-
-    @media (min-width: 768px) {
-      text-align: center;
     }
   }
 }
