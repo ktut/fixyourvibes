@@ -14,6 +14,8 @@ const cases = [
   ['Every time we fix a bug something else breaks', { problem: 'Every fix causes new bugs' }],
   ['The UI looks inconsistent and confusing', { problem: 'The interface is a mess', area: 'in the front end' }],
   ['We need to launch our MVP next month, made with Cursor', { problem: 'It isn’t ready to launch', app: 'prototype', tool: 'Cursor', timing: 'in the next few months' }],
+  ['Cursor keeps ignoring our coding standards', { problem: 'Our AI tools ignore our rules', tool: 'Cursor' }],
+  ['Can you train our staff to use Claude Code safely?', { problem: 'Our AI tools ignore our rules', tool: 'Claude Code' }],
   ['It crashes every time a customer uploads a file', { problem: 'It keeps breaking' }],
   ['Our site is down, urgent!', { timing: 'today, because it’s down' }],
   ['It’s not slow, but login doesn’t work', { problem: 'It keeps breaking', area: 'with logins and access' }],

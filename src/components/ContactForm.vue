@@ -21,7 +21,7 @@ const BLANKS = {
     label: 'Main problem',
     options: [
       'It keeps breaking', 'It may not be secure', 'It’s too slow', 'Nobody can maintain it',
-      'The interface is a mess', 'Every fix causes new bugs', 'It isn’t ready to launch', 'We want a second opinion'
+      'The interface is a mess', 'Every fix causes new bugs', 'Our AI tools ignore our rules', 'It isn’t ready to launch', 'We want a second opinion'
     ]
   },
   area: {
@@ -33,6 +33,7 @@ const BLANKS = {
     options: ['in the next few weeks', 'today, because it’s down', 'this week', 'in the next few months', 'whenever suits you']
   }
 }
+const FORMSPREE = import.meta.env.VITE_FORMSPREE_ENDPOINT || 'https://formspree.io/f/myzlggao'
 const defaults = (preset) => ({ ...Object.fromEntries(Object.entries(BLANKS).map(([k, b]) => [k, b.options[0]])), ...preset })
 
 export default {
@@ -96,8 +97,7 @@ export default {
       const labels = (test) => Object.keys(BLANKS).filter(test).map((k) => BLANKS[k].label).join(', ') || 'none'
 
       try {
-        const formspreeEndpoint = import.meta.env.VITE_FORMSPREE_ENDPOINT || 'https://formspree.io/f/myzlggao'
-        const response = await fetch(formspreeEndpoint, {
+        const request = {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -115,7 +115,10 @@ export default {
             _replyto: this.email,
             _subject: `Fix Your Vibes: ${a.problem} (${a.app}, ${a.tool})`
           })
-        })
+        }
+        // Resend, through our own function. Formspree is the backup.
+        let response = await fetch('/api/contact', request).catch(() => null)
+        if (!response?.ok) response = await fetch(FORMSPREE, request)
         if (!response.ok) throw new Error(response.status)
         this.submitStatus = 'success'
         // no personal details here, only what kind of enquiry was sent

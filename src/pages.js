@@ -12,7 +12,7 @@ const organization = {
   name: 'Fix Your Vibes',
   url: `${SITE}/`,
   logo: `${SITE}/assets/wrench-logo.png`,
-  description: 'A collective that repairs and secures AI-built apps.',
+  description: 'A collective that repairs AI-built apps, sets up AI coding harnesses and trains teams to use them.',
   founder: { '@type': 'Person', name: 'Ramzi Dreessen', url: 'https://rkdvis.com/' },
   location: [
     { '@type': 'Place', name: 'Chicago, Illinois' },
@@ -23,9 +23,9 @@ const organization = {
 export const pages = [
   {
     path: '/',
-    title: 'AI-Built App Repair & Security | Fix Your Vibes',
+    title: 'AI-Built App Repair & Coding Guardrails | Fix Your Vibes',
     description:
-      'Senior engineers who repair and secure AI-built apps, for mid-sized businesses without a full-time engineering team.',
+      'We repair AI-built apps, then set up the rules, skills and CI checks around your AI coding tools and train your team. For mid-sized businesses.',
     schema: [
       organization,
       {
@@ -37,10 +37,10 @@ export const pages = [
       },
       {
         '@type': 'Service',
-        name: 'AI-built app repair and security',
+        name: 'AI-built app repair and AI coding harness setup',
         serviceType: 'Software repair',
         description:
-          'Code audits, refactoring, security fixes and deployment work for applications built with AI tools.',
+          'Repair and security work on apps built with AI tools, plus the rules, skills, lint checks, CI gates and staff training that guide future AI-assisted work.',
         provider: { '@id': organization['@id'] },
         audience: { '@type': 'BusinessAudience', audienceType: 'Mid-sized businesses' }
       }

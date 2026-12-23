@@ -87,6 +87,7 @@
       letter-spacing: -0.03em;
       line-height: 1.1;
       color: #f2f2f2;
+      text-wrap: balance;
     }
 
     p {
@@ -94,6 +95,35 @@
       line-height: 1.6;
       color: rgba(255, 255, 255, 0.82);
       text-wrap: pretty;
+    }
+
+    dl {
+      margin: 1.5rem 0;
+      font-size: clamp(1.1rem, 1.35vw, 1.3rem);
+      line-height: 1.5;
+    }
+
+    dt {
+      font-weight: 700;
+      color: #ff7a55;
+    }
+
+    dd {
+      color: rgba(255, 255, 255, 0.82);
+      text-wrap: pretty;
+
+      & + dt {
+        margin-top: 1rem;
+      }
+    }
+
+    a {
+      color: #fff;
+      text-underline-offset: 0.25em;
+
+      &:hover {
+        color: #ff7a55;
+      }
     }
   }
 }

@@ -77,7 +77,7 @@ export default {
           :key="item.key"
           class="glitch-char"
         >{{ item.char }}</span></span>t <br class="break-mobile hide-larger"/>vibe-coded app <br class="break-mobile"/>is going to break <br class="break-mobile hide-larger"/>in production.</h1>
-      <h2 data-text>Let us take a look instead. We repair and secure <span class="nowrap">AI-built</span> apps for businesses without a full-time engineering team.</h2>
+      <h2 data-text>Let us take a look instead. We repair <span class="nowrap">AI-built</span> apps, then set up your AI tools and train your team so the next change follows the rules.</h2>
     </main>
 
     <div class="transition-section" data-flip="night"></div>
@@ -85,59 +85,52 @@ export default {
     <section class="about-section">
       <div class="journey-container">
 
-        <h2 class="section-title-standalone" data-chapter="1" data-text>The Reality of AI-Generated Code</h2>
+        <h2 class="section-title-standalone" data-chapter="1" data-text>Your AI was never told the rules</h2>
 
         <div class="copy" data-chapter="2" data-text>
-          <h3>The Problem</h3>
+          <h3>So it made up its own</h3>
           <p>
-            Modern AI code generators have democratized software development, but they've also
-            introduced a new category of technical debt. Applications built by AI tools often
-            ship with excessive abstraction layers, over-engineered patterns, duplicated logic,
-            and subtle bugs that only manifest in production environments. What looks functional
-            in development becomes a maintenance nightmare at scale.
+            AI tools write code that looks finished. Underneath are extra layers, copied logic and
+            security gaps that only show up in production. Fix the code alone, and the next prompt
+            can put them straight back.
           </p>
         </div>
 
         <div class="copy" data-chapter="3" data-text>
-          <h3>Our Solution</h3>
+          <h3>First, we fix the app</h3>
           <p>
-            We specialize in surgical refactoring and remediation of AI-generated SaaS applications.
-            Our team performs deep code audits, eliminates unnecessary complexity, patches security
-            vulnerabilities, optimizes performance bottlenecks, and restructures architectures for
-            long-term maintainability—all while preserving your application's core functionality
-            and business logic.
+            We read the whole codebase, cut what you don’t need, close the security holes and
+            repair what’s breaking. You keep the features your business relies on.
           </p>
         </div>
 
         <div class="copy" data-chapter="4" data-text>
-          <h3>Our Team</h3>
+          <h3>Then we fix how it gets built</h3>
           <p>
-            Three senior Java engineers with about 20 years each in enterprise software, and a
-            design-system and interface specialist with about 15. Between us we cover the whole
-            app: front end, Java and Spring Boot services, and AWS infrastructure managed with
-            Terraform.
+            An AI coding tool works inside a harness: the instructions, skills and automatic checks
+            around the model. We build yours around your codebase, then train your staff to use it
+            and extend it themselves.
           </p>
         </div>
 
         <div class="copy" data-chapter="5" data-text>
-          <h3>Our Approach</h3>
-          <p>
-            Every engagement begins with a comprehensive technical audit. We trace through your
-            entire codebase, identify structural weaknesses, document security risks, and map
-            out a prioritized remediation plan. Then we execute with precision—refactoring with
-            automated test coverage, modernizing deployment pipelines, and establishing code
-            quality standards that prevent regression.
-          </p>
+          <h3>Guidance or a hard stop?</h3>
+          <p>Knowing which one each rule needs is the expertise.</p>
+          <dl>
+            <dt>Guidance</dt>
+            <dd>Rules and skills the AI reads, for work that takes judgment. A model can still miss one.</dd>
+            <dt>Hard stops</dt>
+            <dd>ESLint errors and failed CI builds, for what must never ship. Nobody gets past them by accident, human or AI.</dd>
+          </dl>
+          <p><a href="/ai-coding-harness/">How we decide what goes where</a></p>
         </div>
 
         <div class="copy" data-chapter="6" data-text>
-          <h3>Why It Matters</h3>
+          <h3>Who does the work</h3>
           <p>
-            Your application is more than code—it's your business engine. When that engine is
-            built on unstable foundations, every new feature becomes a gamble, every deployment
-            a risk. We give you confidence. Confidence that your infrastructure can scale.
-            Confidence that your security posture is sound. Confidence that your team can
-            iterate quickly without fear of breaking production.
+            Three senior Java engineers with about 20 years each in enterprise software, and a
+            design-system and interface specialist with about 15. We cover the front end, Java and
+            Spring Boot services, AWS and Terraform, and the AI harness around all of it.
           </p>
         </div>
 

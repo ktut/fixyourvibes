@@ -12,6 +12,7 @@ export default {
   data() {
     return {
       page: services.find((s) => s.path === this.path),
+      harness: services[0],
       others: services.filter((s) => s.path !== this.path),
       sceneOn: false
     }
@@ -37,12 +38,35 @@ export default {
           <h2 data-text>{{ s.title }}</h2>
           <div class="body" data-text>
             <p v-if="s.text">{{ s.text }}</p>
+            <table v-if="s.table">
+              <thead>
+                <tr><th v-for="h in s.table.head" :key="h" scope="col">{{ h }}</th></tr>
+              </thead>
+              <tbody>
+                <tr v-for="[rule, place, why] in s.table.rows" :key="rule">
+                  <th scope="row">{{ rule }}</th>
+                  <td><strong :class="{ stop: place !== 'Guidance' }">{{ place }}</strong> {{ why }}</td>
+                </tr>
+              </tbody>
+            </table>
             <ul v-if="s.list">
               <li v-for="item in s.list" :key="item">{{ item }}</li>
             </ul>
             <ol v-if="s.steps">
               <li v-for="[name, text] in s.steps" :key="name"><strong>{{ name }}.</strong> {{ text }}</li>
             </ol>
+          </div>
+        </section>
+
+        <section v-if="path !== harness.path" class="row">
+          <h2 data-text>Then we fix how it gets built</h2>
+          <div class="body" data-text>
+            <p>
+              Repairs don’t last if the next prompt undoes them. We set up the AI coding tools your staff use and
+              train them to run the setup: rules and skills for work that takes judgment, and ESLint errors and
+              failed CI builds for what must never ship.
+              <a :href="harness.path">How we decide what goes where</a>
+            </p>
           </div>
         </section>
 
@@ -62,14 +86,13 @@ export default {
             <p>
               Fix Your Vibes is a collective based in Chicago and Nashville: three senior Java engineers with about
               20 years each in enterprise software, and a design-system and interface specialist with about 15. We
-              cover the front end, Java and Spring Boot services, and AWS infrastructure managed with Terraform.
-              We’re happy to sign an NDA before you show us anything.
+              cover the front end, Java and Spring Boot services, AWS and Terraform, and the AI harness around it all.
             </p>
             <p class="also">
               We also
               <template v-for="(o, i) in others" :key="o.path"
-                ><a :href="o.path">{{ o.nav.toLowerCase().replace('its security', 'security') }}</a
-                >{{ i === 0 ? ', ' : i === 1 ? ' and ' : '.' }}</template
+                ><a :href="o.path">{{ o.nav[0].toLowerCase() + o.nav.slice(1).replace('its security', 'security') }}</a
+                >{{ ['.', ' and '][others.length - 1 - i] ?? ', ' }}</template
               >
             </p>
           </div>
@@ -177,8 +200,48 @@ $edge: clamp(6.5rem, 9vw, 13rem);
       text-wrap: pretty;
     }
 
-    p + ul {
+    p + ul,
+    p + table {
       margin-top: 1.25rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 1.05rem;
+      line-height: 1.5;
+      text-align: left;
+    }
+
+    thead {
+      font-size: 0.95rem;
+      color: #5c5c5c;
+    }
+
+    th,
+    td {
+      width: 50%;
+      padding: 0.9rem 1.25rem 0.9rem 0;
+      vertical-align: top;
+      border-bottom: 1px solid #d5d5d5;
+    }
+
+    tbody th {
+      font-weight: 500;
+      color: #161616;
+    }
+
+    strong {
+      font-weight: 700;
+      color: #161616;
+    }
+
+    td strong {
+      display: block;
+    }
+
+    td .stop {
+      color: #c8320f;
     }
 
     h3 + p {

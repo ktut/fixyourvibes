@@ -9,16 +9,11 @@ A Vue 3 application built with the Options API and SASS.
 npm install
 ```
 
-2. Configure email forwarding (optional):
-   - Sign up at [Formspree](https://formspree.io/)
-   - Create a new form that forwards to your email
-   - Copy the `.env.example` file to `.env`:
-   ```bash
-   cp .env.example .env
-   ```
-   - Update `VITE_FORMSPREE_ENDPOINT` with your Formspree form endpoint
+2. Contact form email (optional). The form posts to `/api/contact` (`netlify/functions/contact.mjs`), which sends through [Resend](https://resend.com/). Set these in Netlify, never in the repo:
+   - `RESEND_API_KEY` - a key with sending access only
+   - `CONTACT_TO` - where enquiries go; separate several addresses with commas
 
-   Note: The contact form is currently configured to send emails to hello@fixyourvibes.com using Formspree's direct email endpoint. For production use, you should create a verified Formspree form.
+   If the function isn't set up or fails, the form falls back to Formspree (`VITE_FORMSPREE_ENDPOINT`, see `.env.example`).
 
 3. Start the development server:
 ```bash
