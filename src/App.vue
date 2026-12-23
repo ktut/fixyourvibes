@@ -128,6 +128,10 @@ export default {
             Three senior Java engineers with about 20 years each in enterprise software, and a
             design-system and interface specialist with about 15.
           </p>
+          <p class="worked-at">
+            Our engineers have worked full-time at
+            <strong>Oracle, JPMorgan&nbsp;Chase, Chicago&nbsp;Tribune, Fifth&nbsp;Third&nbsp;Bank, naviHealth and LexisNexis</strong>.
+          </p>
         </div>
 
       </div>

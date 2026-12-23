@@ -13,7 +13,7 @@ const organization = {
   url: `${SITE}/`,
   email: 'hello@fixyourvibes.com',
   logo: `${SITE}/assets/wrench-logo.png`,
-  description: 'A collective that repairs AI-built apps, sets up AI coding harnesses and trains teams to use them.',
+  description: 'A collective that repairs AI-built apps, sets up AI coding harnesses and trains teams to use them. Its engineers have worked full-time at Oracle, JPMorgan Chase, Chicago Tribune, Fifth Third Bank, naviHealth and LexisNexis.',
   knowsAbout: ['AI coding harnesses', 'ESLint', 'Continuous integration', 'Java', 'Spring Boot', 'AWS', 'Terraform', 'Design systems'],
   founder: { '@type': 'Person', name: 'Ramzi Dreessen', url: 'https://rkdvis.com/' },
   location: [

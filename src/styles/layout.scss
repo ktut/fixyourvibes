@@ -95,6 +95,15 @@
       line-height: 1.6;
       color: rgba(255, 255, 255, 0.82);
       text-wrap: pretty;
+
+      strong {
+        font-weight: 650;
+        color: #fff;
+      }
+    }
+
+    .worked-at {
+      margin-top: 1rem;
     }
 
     dl {
