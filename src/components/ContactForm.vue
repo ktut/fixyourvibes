@@ -1,5 +1,6 @@
 <script>
-// The enquiry is one sentence to correct rather than a form to fill in. Every
+// The enquiry is a sentence about the visitor ("you", as "we" means us) to
+// correct rather than a form to fill in. Every
 // blank starts on an answer that is safe to leave alone; the email says which
 // ones the sender actually chose.
 const BLANKS = {
@@ -17,7 +18,7 @@ const BLANKS = {
   },
   timing: {
     label: 'How soon',
-    options: ['in the next few weeks', 'today, because it’s down', 'this week', 'in the next few months', 'whenever suits you']
+    options: ['in the next few weeks', 'today, because it’s down', 'this week', 'in the next few months', 'whenever there’s time']
   }
 }
 const FORMSPREE = import.meta.env.VITE_FORMSPREE_ENDPOINT || 'https://formspree.io/f/myzlggao'
@@ -41,12 +42,9 @@ export default {
     lines() {
       const b = (key, end = '') => ({ key, end, ...BLANKS[key] })
       return [
-        ['We’re ', b('size', '.'), ' Our ', b('app'), ' was built with ', b('tool', '.')],
-        ['We’d like help ', b('timing', '.')]
+        ['You’re ', b('size', '.'), ' Your ', b('app'), ' was built with ', b('tool', '.')],
+        ['You’d like help ', b('timing', '.')]
       ]
-    },
-    sentence() {
-      return this.lines.map((l) => l.map((x) => (x.key ? this.answers[x.key] + x.end : x)).join('')).join(' ')
     }
   },
   methods: {
@@ -66,7 +64,7 @@ export default {
           body: JSON.stringify({
             name: this.name,
             email: this.email,
-            message: [this.sentence, this.note.trim()].filter(Boolean).join('\n\n'),
+            message: this.note.trim() || '(No details given)',
             ...Object.fromEntries(Object.entries(BLANKS).map(([k, b]) => [b.label, a[k]])),
             'Chosen by hand': labels((k) => this.chosen[k]),
             'Left on the default answer': labels((k) => !this.chosen[k]),
