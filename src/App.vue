@@ -91,8 +91,8 @@ export default {
         </div>
 
         <div class="copy" data-chapter="3" data-text>
-          <h3>Teach it. Stop it. Keep it in the dark.</h3>
-          <p>First we build the harness: your rules, wired into your AI tools.</p>
+          <h3>First, we set the rules</h3>
+          <p>We build them into a harness around your AI tools.</p>
           <dl>
             <dt>Guidance</dt>
             <dd>Rules and skills, for work that takes judgment.</dd>
