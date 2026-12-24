@@ -21,14 +21,13 @@ const BLANKS = {
   }
 }
 const FORMSPREE = import.meta.env.VITE_FORMSPREE_ENDPOINT || 'https://formspree.io/f/myzlggao'
-const defaults = (preset) => ({ ...Object.fromEntries(Object.entries(BLANKS).map(([k, b]) => [k, b.options[0]])), ...preset })
+const defaults = () => Object.fromEntries(Object.entries(BLANKS).map(([k, b]) => [k, b.options[0]]))
 
 export default {
   name: 'ContactForm',
-  props: { preset: { type: Object, default: () => ({}) } }, // starting answers
   data() {
     return {
-      answers: defaults(this.preset),
+      answers: defaults(),
       chosen: {}, // set by hand
       name: '',
       email: '',
@@ -67,7 +66,6 @@ export default {
           body: JSON.stringify({
             name: this.name,
             email: this.email,
-            Page: window.location.pathname,
             message: [this.sentence, this.note.trim()].filter(Boolean).join('\n\n'),
             ...Object.fromEntries(Object.entries(BLANKS).map(([k, b]) => [b.label, a[k]])),
             'Chosen by hand': labels((k) => this.chosen[k]),

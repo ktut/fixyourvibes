@@ -1,4 +1,4 @@
-// Sections and backdrop shared by the home and service pages.
+// Sections and backdrop for the page.
 @import './variables.scss';
 
 .app {
@@ -66,16 +66,6 @@
       width: 36vw;
       margin: 0 0 0 clamp(6.5rem, 9vw, 13rem);
     }
-  }
-
-  .section-title-standalone {
-    font-size: clamp(2.5rem, 4.6vw, 4.75rem);
-    font-weight: 800;
-    font-stretch: 112%;
-    letter-spacing: -0.035em;
-    line-height: 1.05;
-    color: #f2f2f2;
-    text-wrap: balance;
   }
 
   .copy {

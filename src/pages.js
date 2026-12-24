@@ -1,7 +1,5 @@
-import { services } from './services.js'
-
-// One entry per URL. The build turns each into its own HTML file and lists it
-// in sitemap.xml; the dev server uses the first one.
+// Everything search engines and link previews read about the site. The build
+// writes it into the HTML and lists each entry in sitemap.xml.
 export const SITE = 'https://fixyourvibes.com'
 
 const SHARE = `${SITE}/assets/share.jpg`
@@ -13,7 +11,7 @@ const organization = {
   url: `${SITE}/`,
   email: 'hello@fixyourvibes.com',
   logo: `${SITE}/assets/wrench-logo.png`,
-  description: 'A collective that repairs AI-built apps, sets up AI coding harnesses and trains teams to use them. Its engineers have worked full-time at Oracle, JPMorgan Chase, Chicago Tribune, Fifth Third Bank, naviHealth and LexisNexis.',
+  description: 'A collective that builds AI coding harnesses, uses them to repair AI-built apps, and trains teams to run them. Its engineers have worked full-time at Oracle, JPMorgan Chase, Chicago Tribune, Fifth Third Bank, naviHealth and LexisNexis.',
   knowsAbout: ['AI coding harnesses', 'ESLint', 'Continuous integration', 'Java', 'Spring Boot', 'AWS', 'Terraform', 'Design systems'],
   founder: { '@type': 'Person', name: 'Ramzi Dreessen', url: 'https://rkdvis.com/' },
   location: [
@@ -27,7 +25,7 @@ export const pages = [
     path: '/',
     title: 'AI-Built App Repair & Coding Guardrails | Fix Your Vibes',
     description:
-      'We repair AI-built apps, then set up the rules, skills and CI checks around your AI coding tools and train your team. For mid-sized businesses.',
+      'We build the rules, skills and CI checks your AI coding tools never had, then use them to repair your app and guide every change after it.',
     schema: [
       organization,
       {
@@ -42,28 +40,12 @@ export const pages = [
         name: 'AI-built app repair and AI coding harness setup',
         serviceType: 'Software repair',
         description:
-          'Repair and security work on apps built with AI tools, plus the rules, skills, lint checks, CI gates and staff training that guide future AI-assisted work.',
+          'We build a harness of rules, skills, lint checks, CI gates and limits on what AI tools can see, use it to repair and secure apps built with AI tools, and train staff to run it for future AI-assisted work.',
         provider: { '@id': organization['@id'] },
         audience: { '@type': 'BusinessAudience', audienceType: 'Mid-sized businesses' }
       }
     ]
-  },
-  ...services.map(({ path, title, description, name, nav }) => ({
-    path,
-    title,
-    description,
-    schema: [
-      organization,
-      { '@type': 'Service', name, description, url: SITE + path, provider: { '@id': organization['@id'] } },
-      {
-        '@type': 'BreadcrumbList',
-        itemListElement: [
-          { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE}/` },
-          { '@type': 'ListItem', position: 2, name: nav, item: SITE + path }
-        ]
-      }
-    ]
-  }))
+  }
 ]
 
 const escape = (s) =>

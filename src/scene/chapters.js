@@ -1,4 +1,5 @@
-// One row per page section. The scene is always the same object; scrolling
+// One row per view; data-chapter on a page section picks its row, and rows no
+// section picks are passed through on the way. The scene is always the same object; scrolling
 // just blends between these states, so it reverses exactly on the way up.
 //
 //  az, el     camera orbit (radians)          dist   camera distance
@@ -21,12 +22,12 @@ export const CHAPTERS = [
   { az: 0.42, el: 0.42, dist: 26, look: 0.6, sx: 0, sy: -0.06, focus: 0.85, ap: 0.24, gap: 2.4, lift: 1, erode: 0.3, ash: 0.8, glitch: 0.4, loose: 0.3, fault: 0.6, wires: 1, rogue: 0, flow: 1, spot: 0, scan: 0, clones: 0, dust: 0.45 },
   // the problem: layers nobody needs, duplicated services, a browser wired to the database
   { az: 0.46, el: 0.42, dist: 30.5, look: 0.5, sx: 0, sy: 0, focus: 0.6, ap: 0.16, gap: 2.25, lift: 1, erode: 0.24, ash: 0.8, glitch: 0.6, loose: 0.2, fault: 1, wires: 1, rogue: 1, flow: 1, spot: 0, scan: 0, clones: 0, dust: 0.4 },
-  // the solution: the surplus slides out and burns off
+  // the harness: the rules pass over every tier and find what breaks them
+  { az: -0.46, el: 0.42, dist: 30.5, look: 0.5, sx: 0, sy: 0, focus: 0.55, ap: 0.16, gap: 2.25, lift: 1, erode: 0.12, ash: 0.5, glitch: 0.3, loose: 0.1, fault: 1, wires: 1, rogue: 1, flow: 1, spot: 0, scan: 1, clones: 0, dust: 0.4 },
+  // both jobs: the repairs, as the surplus slides out and burns off
   { az: -0.5, el: 0.44, dist: 27, look: 0.5, sx: 0, sy: 0, focus: 0.6, ap: 0.18, gap: 2.15, lift: 1, erode: 0, ash: 1, glitch: 0, loose: 0, fault: 0.4, wires: 1, rogue: 0, flow: 1, spot: 0, scan: 0, clones: 0, dust: 0.4 },
-  // the team: rack focus, frontend to hosting
+  // on the way to the team: healthy, rack focus from frontend to hosting
   { az: 0.46, el: 0.46, dist: 26.5, look: 0.5, sx: 0, sy: 0, focus: 0.5, ap: 0.5, gap: 2.75, lift: 1.1, erode: 0, ash: 0, glitch: 0, loose: 0, fault: 0, wires: 1, rogue: 0, flow: 1, spot: 1, scan: 0, clones: 0, dust: 0.5 },
-  // the approach: the audit plane traces every tier and clears what it finds
-  { az: -0.5, el: 0.44, dist: 27, look: 0.5, sx: 0, sy: 0, focus: 0.55, ap: 0.16, gap: 2.75, lift: 1, erode: 0, ash: 0, glitch: 0, loose: 0, fault: 1, wires: 1, rogue: 1, flow: 1, spot: 0, scan: 1, clones: 0, dust: 0.4 },
   // why it matters: the engine scales out
   { az: 0.5, el: 0.4, dist: 50, look: 0.5, sx: 0, sy: -0.08, focus: 0.6, ap: 0.4, gap: 1.5, lift: 1, erode: 0, ash: 0, glitch: 0, loose: 0, fault: 0, wires: 1, rogue: 0, flow: 1.4, spot: 0, scan: 0, clones: 1, dust: 0.4 },
   // contact: whole again, back in daylight
@@ -46,13 +47,13 @@ export function blendChapters(p, out) {
   return out
 }
 
-// Junk layers fade in on the way to "The Problem" and are cut one at a time
-// through "Our Solution". Returns 0..1 for junk layer j of n.
+// Junk layers fade in on the way to the problem and are cut one at a time
+// through the repairs. Returns 0..1 for junk layer j of n.
 const ramp = (x) => {
   const t = Math.min(1, Math.max(0, x))
   return t * t * (3 - 2 * t)
 }
 export function junkPresence(p, j, n) {
   const order = ((j * 5) % n) / n
-  return ramp((p - 1.25 - order * 0.45) / 0.3) * (1 - ramp((p - 2.45 - order * 0.75) / 0.42))
+  return ramp((p - 1.25 - order * 0.45) / 0.3) * (1 - ramp((p - 3.45 - order * 0.75) / 0.42))
 }

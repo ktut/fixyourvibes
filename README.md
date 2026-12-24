@@ -43,13 +43,10 @@ npm run preview
 ## Project Structure
 
 - `src/App.vue` - Main application component with hero section
-- `src/ServicePage.vue` - Layout for the service pages; their copy is in `src/services.js`, one entry per page
-- `src/components/ServiceFigure.vue` - Small drawings for service pages, used only where one explains more than words
-- `src/view.js` - Picks the page for a URL
-- `src/components/SiteHeader.vue` - Logo and the Services menu
+- `src/components/SiteHeader.vue` - Logo and the contact link
 - `src/components/SceneBackground.vue` - Fixed 3D background. Maps scroll position to a chapter (0 to 7) and drives the scene; falls back to plain CSS gradients without WebGL2 and shows still compositions for `prefers-reduced-motion`
 - `src/scene/` - The scene itself, "The Exploded App": a SaaS dashboard sitting on its real stack (frontend, API gateway and services, databases, hosting), plus the surplus layers that appear in "The Problem"
-  - `chapters.js` - One keyframe per page section: camera, focus, erosion, wiring, bugs. **Start here to retune the look**
+  - `chapters.js` - One keyframe per view: camera, focus, erosion, wiring, bugs. **Start here to retune the look**
   - `INTRO` in `ArchitectureScene.js` - Timing of the opening: the app works, a cursor clicks "Ship it", it breaks
   - `art.js` - Draws the UI and the tiers to canvas textures. `CALLS` maps each area of the dashboard to the service it calls, which drives the wiring
   - `shaders.js` - Slabs, particles, wires, light trails, depth of field, bloom and the paper/night flip
@@ -61,4 +58,4 @@ npm run preview
 
 ## Scene markup
 
-Sections opt in to the background with attributes in `src/App.vue`: `data-chapter="n"` marks the element whose centre triggers keyframe `n`, and `data-flip="night"` / `data-flip="paper"` mark where the page turns dark and light again.
+Sections opt in to the background with attributes in `src/App.vue`: `data-chapter="n"` marks the element whose centre triggers keyframe `n` (skipped keyframes are passed through on the way), and `data-flip="night"` / `data-flip="paper"` mark where the page turns dark and light again.

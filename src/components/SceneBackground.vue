@@ -4,8 +4,6 @@
 // until it is ready (or if WebGL is missing) the page keeps its CSS backdrop.
 export default {
   name: 'SceneBackground',
-  // `chapter`: hold one view behind the first screen instead of touring them all
-  props: { chapter: { type: Number, default: null } },
   emits: ['ready'],
   async mounted() {
     this.alive = true
@@ -81,8 +79,10 @@ export default {
       const end = document.documentElement.scrollHeight - vh / 2
       this.stops = [...document.querySelectorAll('[data-chapter]')]
         .sort((a, b) => a.dataset.chapter - b.dataset.chapter)
-        .map((el) => at(el))
-        .map(({ top, h }) => Math.min(top + h / 2, end))
+        .map((el) => {
+          const { top, h } = at(el)
+          return { y: Math.min(top + h / 2, end), p: +el.dataset.chapter }
+        })
       this.texts = [...document.querySelectorAll('[data-text]')].map((el) => {
         const r = el.getBoundingClientRect()
         return { ...at(el), left: r.left, right: r.right }
@@ -91,19 +91,19 @@ export default {
       const column = document.querySelector('.about-section [data-text]')
       const beside = getComputedStyle(column).getPropertyValue('--beside').trim() === '1'
       this.scene.column = beside ? (column.getBoundingClientRect().left + column.offsetWidth) / window.innerWidth : 0
-      const dusk = document.querySelector('[data-flip="night"]')
-      this.dusk = dusk ? at(dusk) : { top: -9 * vh, h: 0 } // already night at the top
+      this.dusk = at(document.querySelector('[data-flip="night"]'))
       this.dawn = at(document.querySelector('[data-flip="paper"]'))
     },
     targetP() {
-      if (this.chapter !== null) return this.chapter
       const y = window.scrollY + this.vh / 2
       const s = this.stops
-      if (y <= s[0]) return 0
+      if (y <= s[0].y) return s[0].p
       for (let i = 1; i < s.length; i++) {
-        if (y < s[i]) return i - 1 + (y - s[i - 1]) / Math.max(1, s[i] - s[i - 1])
+        const a = s[i - 1]
+        const b = s[i]
+        if (y < b.y) return a.p + ((b.p - a.p) * (y - a.y)) / Math.max(1, b.y - a.y)
       }
-      return s.length - 1
+      return s[s.length - 1].p
     },
     syncFlip() {
       const f = this.scene.flip
@@ -131,7 +131,6 @@ export default {
       this.life += dt
       const intro = Math.min(1, this.life / 0.9)
       scene.fade = intro * (2 - intro)
-      if (this.chapter !== null) scene.fade *= Math.min(1, Math.max(0, 1.7 - (window.scrollY / this.vh) * 2))
       scene.life = this.reduced ? 1e3 : this.life
 
       if (this.reduced) {

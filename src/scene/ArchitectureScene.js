@@ -496,7 +496,7 @@ export default class ArchitectureScene {
       l.y -= mid
       const [kx, kz, kr, side] = l.skew
       const out = l.junk ? 1 - l.presence : 0
-      const cutting = p > 2.2 ? 1 : 0
+      const cutting = p > 3.2 ? 1 : 0
       l.group.position.set(kx + out * out * side * 7 * cutting, l.y + Math.sin(t * 0.5 + l.i * 1.9) * 0.03, kz)
       l.group.rotation.y = kr + Math.sin(t * 0.21 + l.i) * 0.012
       l.group.updateMatrixWorld(true)

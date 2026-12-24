@@ -77,7 +77,7 @@ export default {
           :key="item.key"
           class="glitch-char"
         >{{ item.char }}</span></span>t <br class="break-mobile hide-larger"/>vibe-coded app <br class="break-mobile"/>is going to break <br class="break-mobile hide-larger"/>in production.</h1>
-      <h2 data-text>Let us take a look instead. We repair <span class="nowrap">AI-built</span> apps, then set up your AI tools and train your team so the next change follows the rules.</h2>
+      <h2 data-text>Let us take a look instead. We build the harness and rules your AI never had, then use them to repair your app and guide every change after it.</h2>
     </main>
 
     <div class="transition-section" data-flip="night"></div>
@@ -85,41 +85,30 @@ export default {
     <section class="about-section">
       <div class="journey-container">
 
-        <h2 class="section-title-standalone" data-chapter="1" data-text>Your AI was never told the rules</h2>
-
         <div class="copy" data-chapter="2" data-text>
-          <h3>So it made up its own</h3>
-          <p>
-            The code looks finished. Underneath are extra layers, copied logic and security gaps,
-            and they show up in production.
-          </p>
+          <h3>Your AI was never told the rules, so it made up its own</h3>
+          <p>The code looks finished. Underneath are extra layers, copied logic and security gaps.</p>
         </div>
 
         <div class="copy" data-chapter="3" data-text>
-          <h3>First, we fix the app</h3>
-          <p>
-            We cut what you don’t need, close the security holes and repair what’s breaking.
-          </p>
-        </div>
-
-        <div class="copy" data-chapter="4" data-text>
-          <h3>Then we fix how it gets built</h3>
-          <p>
-            We build the harness around your AI tools, then train your staff to run it. The next
-            change follows your rules, not the model’s.
-          </p>
-        </div>
-
-        <div class="copy" data-chapter="5" data-text>
-          <h3>Guidance or a hard stop?</h3>
-          <p>We know which one each rule needs.</p>
+          <h3>Teach it. Stop it. Keep it in the dark.</h3>
+          <p>First we build the harness: your rules, wired into your AI tools.</p>
           <dl>
             <dt>Guidance</dt>
             <dd>Rules and skills, for work that takes judgment.</dd>
             <dt>Hard stops</dt>
             <dd>ESLint errors and failed CI builds, for what must never ship.</dd>
+            <dt>Gaps</dt>
+            <dd>Secrets, .env files and customer data, kept where the AI can’t see them.</dd>
           </dl>
-          <p><a href="/ai-coding-harness/">More about AI harness setup</a></p>
+        </div>
+
+        <div class="copy" data-chapter="4" data-text>
+          <h3>Then one harness does both jobs</h3>
+          <p>
+            We use it to repair your app. It stays to guide every change your team makes next, and
+            we train them to run it.
+          </p>
         </div>
 
         <div class="copy" data-chapter="6" data-text>
@@ -238,10 +227,6 @@ export default {
     letter-spacing: -0.01em;
     color: $text-secondary;
     text-wrap: balance;
-
-    .nowrap {
-      white-space: nowrap;
-    }
   }
 }
 </style>

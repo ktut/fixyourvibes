@@ -1,2 +1,9 @@
 # Keep one address in search results
 https://fixyourvibes.netlify.app/* https://fixyourvibes.com/:splat 301!
+
+# Service pages, removed December 2026
+/ai-coding-harness/* / 301
+/take-over-an-app/* / 301
+/ai-built-internal-tools/* / 301
+/security-review/* / 301
+/interface-cleanup/* / 301

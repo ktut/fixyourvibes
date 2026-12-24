@@ -6,11 +6,10 @@ export default defineConfig({
   plugins: [
     vue(),
     {
-      // the build fills this slot per page, in scripts/prerender.mjs
+      // the build fills this slot in scripts/prerender.mjs
       name: 'dev-page-head',
       apply: 'serve',
-      transformIndexHtml: (html, { originalUrl = '/' }) =>
-        html.replace('<!--page-head-->', () => head(pages.find((p) => p.path === originalUrl.split('?')[0]) ?? pages[0]))
+      transformIndexHtml: (html) => html.replace('<!--page-head-->', () => head(pages[0]))
     }
   ]
 })
