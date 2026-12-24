@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import contact from '../netlify/functions/contact.mjs'
 
 const post = (body) => contact(new Request('http://localhost/api/contact', { method: 'POST', body: typeof body === 'string' ? body : JSON.stringify(body) }))
-const enquiry = { name: 'Test', email: 'test@example.com', message: 'Our app breaks', _subject: 'It keeps\nbreaking', 'Main problem': 'It keeps breaking' }
+const enquiry = { name: 'Test', email: 'test@example.com', message: 'Our app breaks', _subject: 'web app,\nLovable', 'Built with': 'Lovable' }
 let calls
 function setup({ configured = true, status = 200 } = {}) {
   calls = []
@@ -17,8 +17,8 @@ test('sends the enquiry with the visitor as reply-to', async () => {
   const { body } = calls[0]
   assert.deepEqual(body.to, ['inbox@example.com'])
   assert.equal(body.reply_to, 'test@example.com')
-  assert.equal(body.subject, 'It keeps breaking')
-  assert.match(body.text, /Our app breaks[\s\S]*Main problem: It keeps breaking/)
+  assert.equal(body.subject, 'web app, Lovable')
+  assert.match(body.text, /Our app breaks[\s\S]*Built with: Lovable/)
 })
 test('says it is not ready until it is set up, so the form falls back', async () => {
   setup({ configured: false })

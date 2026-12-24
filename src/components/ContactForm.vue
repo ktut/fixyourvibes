@@ -1,6 +1,4 @@
 <script>
-import { categorize } from '../categorize.js'
-
 // The enquiry is one sentence to correct rather than a form to fill in. Every
 // blank starts on an answer that is safe to leave alone; the email says which
 // ones the sender actually chose.
@@ -17,17 +15,6 @@ const BLANKS = {
     label: 'Built with',
     options: ['AI tools', 'Lovable', 'Cursor', 'Claude Code', 'Replit', 'Bolt', 'v0', 'ChatGPT', 'a contractor’s help']
   },
-  problem: {
-    label: 'Main problem',
-    options: [
-      'It keeps breaking', 'It may not be secure', 'It’s too slow', 'Nobody can maintain it',
-      'The interface is a mess', 'Every fix causes new bugs', 'Our AI tools ignore our rules', 'It isn’t ready to launch', 'We want a second opinion'
-    ]
-  },
-  area: {
-    label: 'Where the problem is',
-    options: ['hard to pin down', 'in the front end', 'with logins and access', 'in the API and services', 'in the database', 'with payments', 'with hosting', 'everywhere']
-  },
   timing: {
     label: 'How soon',
     options: ['in the next few weeks', 'today, because it’s down', 'this week', 'in the next few months', 'whenever suits you']
@@ -43,7 +30,6 @@ export default {
     return {
       answers: defaults(this.preset),
       chosen: {}, // set by hand
-      guessed: {}, // filled in from the visitor's own words
       name: '',
       email: '',
       note: '',
@@ -57,39 +43,14 @@ export default {
       const b = (key, end = '') => ({ key, end, ...BLANKS[key] })
       return [
         ['We’re ', b('size', '.'), ' Our ', b('app'), ' was built with ', b('tool', '.')],
-        [b('problem', '.'), ' The problem is ', b('area', '.')],
         ['We’d like help ', b('timing', '.')]
       ]
-    },
-    anyGuess() {
-      return Object.values(this.guessed).some(Boolean)
     },
     sentence() {
       return this.lines.map((l) => l.map((x) => (x.key ? this.answers[x.key] + x.end : x)).join('')).join(' ')
     }
   },
-  watch: {
-    // Prefill as they type, but never touch an answer they picked themselves
-    note(text) {
-      clearTimeout(this.timer)
-      this.timer = setTimeout(() => {
-        const found = categorize(text)
-        for (const k of Object.keys(BLANKS)) {
-          if (this.chosen[k]) continue
-          this.answers[k] = found[k] ?? this.preset[k] ?? BLANKS[k].options[0]
-          this.guessed[k] = k in found
-        }
-      }, 250)
-    }
-  },
-  beforeUnmount() {
-    clearTimeout(this.timer)
-  },
   methods: {
-    pick(key) {
-      this.chosen[key] = true
-      this.guessed[key] = false
-    },
     async handleSubmit() {
       this.isSubmitting = true
       this.submitStatus = null
@@ -107,13 +68,12 @@ export default {
             name: this.name,
             email: this.email,
             Page: window.location.pathname,
-            message: [this.note.trim(), this.sentence].filter(Boolean).join('\n\n'),
+            message: [this.sentence, this.note.trim()].filter(Boolean).join('\n\n'),
             ...Object.fromEntries(Object.entries(BLANKS).map(([k, b]) => [b.label, a[k]])),
             'Chosen by hand': labels((k) => this.chosen[k]),
-            'Guessed from their words': labels((k) => this.guessed[k]),
-            'Left on the default answer': labels((k) => !this.chosen[k] && !this.guessed[k]),
+            'Left on the default answer': labels((k) => !this.chosen[k]),
             _replyto: this.email,
-            _subject: `Fix Your Vibes: ${a.problem} (${a.app}, ${a.tool})`
+            _subject: `Fix Your Vibes enquiry: ${a.app}, ${a.tool}`
           })
         }
         // Resend, through our own function. Formspree is the backup.
@@ -123,7 +83,7 @@ export default {
         this.submitStatus = 'success'
         // no personal details here, only what kind of enquiry was sent
         window.gtag?.('event', 'generate_lead', {
-          form: 'contact', problem: a.problem, area: a.area, tool: a.tool, app: a.app, timing: a.timing
+          form: 'contact', tool: a.tool, app: a.app, timing: a.timing
         })
         this.$nextTick(() => this.$refs.thanks?.focus())
       } catch (error) {
@@ -147,23 +107,12 @@ export default {
       <form v-else @submit.prevent="handleSubmit">
         <h3>What needs fixing?</h3>
 
-        <label class="words">
-          <span>Tell us in your own words</span>
-          <textarea
-            v-model="note"
-            name="note"
-            rows="2"
-            placeholder="Our Lovable app keeps crashing at checkout…"
-          ></textarea>
-        </label>
-        <p class="hint">{{ anyGuess ? 'We filled this in from what you wrote. Tap anything that’s off.' : 'Or just tap the underlined parts.' }}</p>
-
         <div class="sentence">
           <p v-for="(line, i) in lines" :key="i">
             <template v-for="(part, j) in line" :key="j">
-              <span v-if="part.key" class="keep"><span class="blank" :class="{ chosen: chosen[part.key] || guessed[part.key] }">
-                <span :key="answers[part.key]" class="answer" :class="{ filled: guessed[part.key] }" aria-hidden="true">{{ answers[part.key] }}</span>
-                <select v-model="answers[part.key]" :aria-label="part.label" @change="pick(part.key)">
+              <span v-if="part.key" class="keep"><span class="blank" :class="{ chosen: chosen[part.key] }">
+                <span class="answer" aria-hidden="true">{{ answers[part.key] }}</span>
+                <select v-model="answers[part.key]" :aria-label="part.label" @change="chosen[part.key] = true">
                   <option v-for="o in part.options" :key="o" :value="o">{{ o }}</option>
                 </select>
               </span>{{ part.end }}</span>
@@ -172,7 +121,11 @@ export default {
           </p>
         </div>
 
-        <div class="reply">
+        <div class="fields">
+          <label class="details">
+            <span>More details</span>
+            <textarea v-model="note" name="note" rows="1"></textarea>
+          </label>
           <label>
             <span>Your name</span>
             <input v-model="name" type="text" name="name" autocomplete="name" required />
@@ -237,50 +190,8 @@ $accent: #c8320f;
   }
 }
 
-.hint {
-  margin-top: 1.25rem;
-  color: #5c5c5c;
-}
-
-.words {
-  display: block;
-  max-width: 46rem;
-  margin-top: 1.5rem;
-
-  span {
-    display: block;
-    margin-bottom: 0.5rem;
-    font-weight: 600;
-  }
-
-  textarea {
-    display: block;
-    width: 100%;
-    padding: 0.85rem 1rem;
-    font: inherit;
-    font-size: 1.15rem;
-    line-height: 1.45;
-    color: $ink;
-    background: #fff;
-    border: 2px solid #767676;
-    border-radius: $border-radius;
-    resize: vertical;
-    field-sizing: content;
-    min-height: 5.1rem;
-
-    &::placeholder {
-      color: #6b6b6b;
-    }
-
-    &:focus {
-      outline: none;
-      border-color: $accent;
-    }
-  }
-}
-
 .sentence {
-  margin: 0.6rem 0 clamp(1.75rem, 4vh, 2.75rem);
+  margin: 1.25rem 0 clamp(1.75rem, 4vh, 2.75rem);
   font-size: clamp(1.45rem, 2.5vw, 2.35rem);
   font-weight: 500;
   letter-spacing: -0.02em;
@@ -335,10 +246,6 @@ $accent: #c8320f;
     cursor: pointer;
   }
 
-  .filled {
-    animation: filled 0.9s ease-out;
-  }
-
   &:hover .answer,
   &.chosen .answer {
     color: $accent;
@@ -352,25 +259,17 @@ $accent: #c8320f;
   }
 }
 
-@keyframes filled {
-  from {
-    background: rgba($accent, 0.22);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .blank .filled {
-    animation: none;
-  }
-}
-
-.reply {
+.fields {
   display: grid;
   gap: 1.5rem 2.5rem;
   max-width: 46rem;
 
   @media (min-width: 600px) {
     grid-template-columns: 1fr 1fr;
+
+    .details {
+      grid-column: 1 / -1;
+    }
   }
 
   span {
@@ -379,7 +278,9 @@ $accent: #c8320f;
     color: #5c5c5c;
   }
 
-  input {
+  input,
+  textarea {
+    display: block;
     width: 100%;
     padding: 0.45rem 0 0.55rem;
     font: inherit;
@@ -397,6 +298,14 @@ $accent: #c8320f;
       border-color: $accent;
       box-shadow: 0 1px 0 $accent;
     }
+  }
+
+  // one line to start with, growing as they write
+  textarea {
+    line-height: 1.45;
+    resize: vertical;
+    field-sizing: content;
+    min-height: 2.75rem;
   }
 }
 
