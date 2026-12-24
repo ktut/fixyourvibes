@@ -87,7 +87,7 @@ export default {
 
         <div class="copy" data-chapter="2" data-text>
           <h3>Your AI was never told the rules, so it made up its own</h3>
-          <p>The code looks finished. Underneath are extra layers, copied logic and security gaps.</p>
+          <p>The product looks finished. The code underneath is full of extra layers, copied logic and security holes.</p>
         </div>
 
         <div class="copy" data-chapter="3" data-text>
