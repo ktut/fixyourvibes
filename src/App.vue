@@ -104,15 +104,15 @@ export default {
         </div>
 
         <div class="copy" data-chapter="4" data-text>
-          <h3>Then one harness does both jobs</h3>
+          <h3>Then we fix your app</h3>
           <p>
-            We use it to repair your app. It stays to guide every change your team makes next, and
-            we train them to run it.
+            The same rules guide our repairs and every change your team makes next. We train them to
+            run it all.
           </p>
         </div>
 
         <div class="copy" data-chapter="6" data-text>
-          <h3>Who does the work</h3>
+          <h3>Who you’ll work with</h3>
           <p>
             Three senior Java engineers with about 20 years each in enterprise software, and a
             design-system and interface specialist with about 15.
