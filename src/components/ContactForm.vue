@@ -1,6 +1,6 @@
 <script>
-// The enquiry is a sentence about the visitor ("you", as "we" means us) to
-// correct rather than a form to fill in. Every
+// The enquiry is one sentence to correct rather than a form to fill in. "We" is
+// the visitor here, so the heading has to hand over to them. Every
 // blank starts on an answer that is safe to leave alone; the email says which
 // ones the sender actually chose.
 const BLANKS = {
@@ -18,7 +18,7 @@ const BLANKS = {
   },
   timing: {
     label: 'How soon',
-    options: ['in the next few weeks', 'today, because it’s down', 'this week', 'in the next few months', 'whenever there’s time']
+    options: ['in the next few weeks', 'today, because it’s down', 'this week', 'in the next few months', 'whenever suits you']
   }
 }
 const FORMSPREE = import.meta.env.VITE_FORMSPREE_ENDPOINT || 'https://formspree.io/f/myzlggao'
@@ -42,8 +42,8 @@ export default {
     lines() {
       const b = (key, end = '') => ({ key, end, ...BLANKS[key] })
       return [
-        ['You’re ', b('size', '.'), ' Your ', b('app'), ' was built with ', b('tool', '.')],
-        ['You’d like help ', b('timing', '.')]
+        ['We’re ', b('size', '.'), ' Our ', b('app'), ' was built with ', b('tool', '.')],
+        ['We’d like help ', b('timing', '.')]
       ]
     }
   },
@@ -101,7 +101,7 @@ export default {
       </div>
 
       <form v-else @submit.prevent="handleSubmit">
-        <h3>What needs fixing?</h3>
+        <h3>Enough about us. <br />Tell us about you.</h3>
 
         <div class="sentence">
           <p v-for="(line, i) in lines" :key="i">
