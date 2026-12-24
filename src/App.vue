@@ -109,6 +109,7 @@ export default {
             The same rules guide our repairs and every change your team makes next. We train them to
             run it all.
           </p>
+          <p>We also take over internal tools and apps someone else built.</p>
         </div>
 
         <div class="copy" data-chapter="6" data-text>
